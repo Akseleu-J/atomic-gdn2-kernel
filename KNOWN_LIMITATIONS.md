@@ -12,7 +12,10 @@
 
 ## Inputs
 
-- `g` must lie in [-5, 0]. Prefill raises an error outside this range; gates of published checkpoints can exceed it.
+- `g` must lie in [-5, 0]. Outside this range prefill raises an error, but **under `jax.jit` it cannot check and returns a wrong result without
+  an error** (36% relative error in a test with gates down to -43). Clamp `g` yourself, use `make_cfg(diag="lean")` (2e-6 in the same test;
+  its speed for prefill is not measured), or use `decode_step`, which is accurate for any `g <= 0`.
+  Gates of a trained model can exceed the range.
 - The number of tokens in a training call must be divisible by 128. Inference accepts any length.
 - Document boundaries inside a full chunk are rejected.
 - Values above `clip=1e4` are clipped and non-finite values are replaced by zero.
