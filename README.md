@@ -8,11 +8,11 @@ numerical contract, measured on TPU v5e.
 ## Install
 
 ```bash
-pip install "git+https://github.com/Akseleu-J/atomic-gdn2"      # after the repository is published
+pip install "git+https://github.com/Akseleu-J/atomic-gdn2-kernels"      # after the repository is published
 pip install -e ".[dev]"                                          # from a checkout
 ```
 
-Python 3.12+, `jax>=0.11.1,<0.13`. On CPU the kernels run in the Pallas interpreter: correct, slow, good for tests.
+The import name is `atomic_gdn2`. Python 3.12+, `jax>=0.11.1,<0.13`. On CPU the kernels run in the Pallas interpreter: correct, slow, good for tests.
 
 ## Use
 
@@ -74,6 +74,14 @@ benchmarks/      timing scripts for a real TPU
 evidence/        recorded TPU and CPU sessions behind the numbers above
 tools/           secret scan, SBOM
 ```
+
+## Related repositories
+
+| Repository | Contents |
+|---|---|
+| `atomic-gdn2-kernels` (this one) | TPU kernels: the package `atomic_gdn2` |
+| [`atomic-gdn2`](https://github.com/Akseleu-J/atomic-gdn2) | language models trained with GDN-2 layers, their results and paper |
+| [`atomic-ops`](https://github.com/Akseleu-J/atomic-ops) | first-generation port and the development history of these kernels |
 
 ## Coming from `atomic-ops`
 

@@ -3,7 +3,7 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "atomic-gdn2"
+name = "atomic-gdn2-kernels"
 version = "0.4.0.dev0"
 description = "Gated DeltaNet-2 training and inference kernels for TPU (JAX/Pallas)"
 readme = "README.md"
@@ -21,8 +21,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Akseleu-J/atomic-gdn2"
-Changelog = "https://github.com/Akseleu-J/atomic-gdn2/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Akseleu-J/atomic-gdn2-kernels"
+Changelog = "https://github.com/Akseleu-J/atomic-gdn2-kernels/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 training = ["optax>=0.2"]

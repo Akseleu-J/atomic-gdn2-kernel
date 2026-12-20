@@ -6,7 +6,7 @@ Entries up to this point describe the `atomic-ops` distribution, where `atomic_g
 
 ### Changed — 2026-12-20
 
-- `atomic_gdn2` is now its own distribution, `atomic-gdn2`. The first-generation `atomic_ops` port is not included and stays in the `atomic-ops` repository and on PyPI (`docs/LEGACY.md`).
+- `atomic_gdn2` is now its own distribution, `atomic-gdn2-kernels` (import name `atomic_gdn2` unchanged). The first-generation `atomic_ops` port is not included and stays in the `atomic-ops` repository and on PyPI (`docs/LEGACY.md`).
 - Test modules have descriptive names (index in `tests/README.md`); recorded sessions are in `evidence/`.
 
 ### Changed (draft) — 2026-12-18

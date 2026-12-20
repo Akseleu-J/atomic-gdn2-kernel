@@ -1,6 +1,6 @@
 # Where the first-generation port lives
 
-`atomic_ops` (import name) was the first TPU port of the GDN-2 kernels. It is not part of `atomic-gdn2` and gets no updates. Nothing
+`atomic_ops` (import name) was the first TPU port of the GDN-2 kernels. It is not part of `atomic-gdn2-kernels` and gets no updates. Nothing
 was removed from where it was published:
 
 | What | Where |
@@ -16,7 +16,7 @@ Link to a commit or a version, not to a branch.
 [Nvidia Source Code License-NC](https://github.com/NVlabs/GatedDeltaNet-2/blob/main/LICENSE) (non-commercial). Read that licence
 before using the port. `atomic_gdn2` is a separate implementation and does not import it.
 
-**Moving over.** `pip uninstall atomic-ops`, then install `atomic-gdn2`: `atomic-ops` 0.2.0 also contains a module named `atomic_gdn2`,
+**Moving over.** `pip uninstall atomic-ops`, then install `atomic-gdn2-kernels`: `atomic-ops` 0.2.0 also contains a module named `atomic_gdn2`,
 and the two would overwrite each other. The interfaces differ:
 
 | | `atomic_ops` | `atomic_gdn2` |

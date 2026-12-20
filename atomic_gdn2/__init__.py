@@ -7,7 +7,7 @@ from .inference import LayerInputs, check_document_boundaries, chunk_forward_inf
 from .pipeline import make_blr_trainable
 
 try:
-    __version__ = _version("atomic-gdn2")
+    __version__ = _version("atomic-gdn2-kernels")
 except _PkgNotFound:
     __version__ = "0.4.0.dev0"
 
