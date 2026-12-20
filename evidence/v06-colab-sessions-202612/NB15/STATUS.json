@@ -1,0 +1,17 @@
+{
+  "name": "NB15_tests_cpu_pinned_e2e",
+  "run_id": "20261217T170241Z",
+  "stages": [
+    {
+      "stage": "e2e",
+      "exit": 0,
+      "seconds": 901.2
+    },
+    {
+      "stage": "tests",
+      "exit": 0,
+      "seconds": 365.8
+    }
+  ],
+  "status": "completed"
+}

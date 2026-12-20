@@ -1,0 +1,11 @@
+# Evidence is byte-preserved so SHA256 manifests survive clone on every OS.
+artifacts/** -text -diff
+numerical/** -text
+benchmarks/results/** -text
+benchmarks/notebooks/** -text
+attestation/v04-tpu-campaign-20261129/** -text
+attestation/v04-decay-ab-20261201/** -text
+attestation/v04-edge-check-20261202/** -text
+attestation/v04-shard-check-20261204/** -text
+attestation/v04-vma-check-20261206/** -text
+attestation/v04-numerics-20261210/** -text

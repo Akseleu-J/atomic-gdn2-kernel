@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it."
+title: "atomic_gdn2: Gated DeltaNet-2 kernels for TPU in JAX/Pallas"
+type: software
+authors:
+  - family-names: "Omirbay"
+    given-names: "Akseleu"
+repository-code: "https://github.com/Akseleu-J/atomic-gdn2"
+version: "0.4.0.dev0"
+license: MIT

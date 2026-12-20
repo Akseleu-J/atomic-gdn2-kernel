@@ -1,0 +1,147 @@
+{
+ "mode": "aot",
+ "argv": [
+  "aot",
+  "/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/source/atomic-ops-a5a5ef8d0e5e3cb8e799e00ccda1964ec6054a0c",
+  "/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/results/aot.json",
+  "--job",
+  "8,1,4,layer,noffn_noweights,hybrid,18;8,1,2,layer,noweights,hybrid,18;8,1,3,layer,noffn_noweights,hybrid,18;8,1,3,step,noffn,hybrid,18;8,1,4,layer,noffn_noweights,lowmem,18;8,1,8,layer,none,hybrid,18;4,2,4,layer,noffn_noweights,hybrid,18"
+ ],
+ "env": {
+  "jax": "0.11.2",
+  "devices": [
+   "cpu:0"
+  ]
+ },
+ "rows": {
+  "8,1,4,layer,noffn_noweights,hybrid,18": {
+   "error": "                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/stages.py\", line 661, in compile\n    return Compiled(self._lowering.compile(**kw), self._lowering.const_args,\n                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1257, in compile\n    executable = UnloadedMeshExecutable.from_hlo(\n        self._name, self._hlo, **self.compile_args,\n        compiler_options_kvs=compiler_options_kvs,\n        device_list=compilation_device_list)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1754, in from_hlo\n    xla_executable = _cached_compilation(\n        hlo, name, tuple_args, allow_prop_to_inputs, allow_prop_to_outputs,\n        tuple(host_callbacks), backend, device_list, compiler_options_kvs,\n        pgle_profiler)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1534, in _cached_compilation\n    xla_executable = compiler.compile_or_get_cached(\n        backend, computation, dev, compile_options, host_callbacks,\n        da, pgle_profiler)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 509, in compile_or_get_cached\n    return _compile_and_write_cache(\n        backend,\n    ...<5 lines>...\n        cache_key,\n    )\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 774, in _compile_and_write_cache\n    executable = backend_compile_and_load(\n        backend, computation, executable_devices, compile_options, host_callbacks\n    )\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/profiler.py\", line 420, in wrapper\n    return func(*args, **kwargs)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 405, in backend_compile_and_load\n    raise e\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 379, in backend_compile_and_load\n    return backend.compile(  # pyrefly: ignore[bad-return]\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        module,\n        ^^^^^^^\n        executable_devices=executable_devices,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        compile_options=options,\n        ^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\njax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Ran out of memory on HBM, the total memory required for HLO temporaries (21.43G) exceeds available HBM (15.75G). HLO module: jit_step.\n"
+  },
+  "8,1,2,layer,noweights,hybrid,18": {
+   "error": "                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/stages.py\", line 661, in compile\n    return Compiled(self._lowering.compile(**kw), self._lowering.const_args,\n                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1257, in compile\n    executable = UnloadedMeshExecutable.from_hlo(\n        self._name, self._hlo, **self.compile_args,\n        compiler_options_kvs=compiler_options_kvs,\n        device_list=compilation_device_list)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1754, in from_hlo\n    xla_executable = _cached_compilation(\n        hlo, name, tuple_args, allow_prop_to_inputs, allow_prop_to_outputs,\n        tuple(host_callbacks), backend, device_list, compiler_options_kvs,\n        pgle_profiler)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1534, in _cached_compilation\n    xla_executable = compiler.compile_or_get_cached(\n        backend, computation, dev, compile_options, host_callbacks,\n        da, pgle_profiler)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 509, in compile_or_get_cached\n    return _compile_and_write_cache(\n        backend,\n    ...<5 lines>...\n        cache_key,\n    )\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 774, in _compile_and_write_cache\n    executable = backend_compile_and_load(\n        backend, computation, executable_devices, compile_options, host_callbacks\n    )\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/profiler.py\", line 420, in wrapper\n    return func(*args, **kwargs)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 405, in backend_compile_and_load\n    raise e\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 379, in backend_compile_and_load\n    return backend.compile(  # pyrefly: ignore[bad-return]\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        module,\n        ^^^^^^^\n        executable_devices=executable_devices,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        compile_options=options,\n        ^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\njax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Ran out of memory on HBM, the total memory required for HLO temporaries (15.81G) exceeds available HBM (15.75G). HLO module: jit_step.\n"
+  },
+  "8,1,3,layer,noffn_noweights,hybrid,18": {
+   "error": "                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/stages.py\", line 661, in compile\n    return Compiled(self._lowering.compile(**kw), self._lowering.const_args,\n                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1257, in compile\n    executable = UnloadedMeshExecutable.from_hlo(\n        self._name, self._hlo, **self.compile_args,\n        compiler_options_kvs=compiler_options_kvs,\n        device_list=compilation_device_list)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1754, in from_hlo\n    xla_executable = _cached_compilation(\n        hlo, name, tuple_args, allow_prop_to_inputs, allow_prop_to_outputs,\n        tuple(host_callbacks), backend, device_list, compiler_options_kvs,\n        pgle_profiler)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1534, in _cached_compilation\n    xla_executable = compiler.compile_or_get_cached(\n        backend, computation, dev, compile_options, host_callbacks,\n        da, pgle_profiler)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 509, in compile_or_get_cached\n    return _compile_and_write_cache(\n        backend,\n    ...<5 lines>...\n        cache_key,\n    )\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 774, in _compile_and_write_cache\n    executable = backend_compile_and_load(\n        backend, computation, executable_devices, compile_options, host_callbacks\n    )\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/profiler.py\", line 420, in wrapper\n    return func(*args, **kwargs)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 405, in backend_compile_and_load\n    raise e\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 379, in backend_compile_and_load\n    return backend.compile(  # pyrefly: ignore[bad-return]\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        module,\n        ^^^^^^^\n        executable_devices=executable_devices,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        compile_options=options,\n        ^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\njax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Ran out of memory on HBM, the total memory required for HLO temporaries (16.00G) exceeds available HBM (15.75G). HLO module: jit_step.\n"
+  },
+  "8,1,3,step,noffn,hybrid,18": {
+   "error": "                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/stages.py\", line 661, in compile\n    return Compiled(self._lowering.compile(**kw), self._lowering.const_args,\n                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1257, in compile\n    executable = UnloadedMeshExecutable.from_hlo(\n        self._name, self._hlo, **self.compile_args,\n        compiler_options_kvs=compiler_options_kvs,\n        device_list=compilation_device_list)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1754, in from_hlo\n    xla_executable = _cached_compilation(\n        hlo, name, tuple_args, allow_prop_to_inputs, allow_prop_to_outputs,\n        tuple(host_callbacks), backend, device_list, compiler_options_kvs,\n        pgle_profiler)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1534, in _cached_compilation\n    xla_executable = compiler.compile_or_get_cached(\n        backend, computation, dev, compile_options, host_callbacks,\n        da, pgle_profiler)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 509, in compile_or_get_cached\n    return _compile_and_write_cache(\n        backend,\n    ...<5 lines>...\n        cache_key,\n    )\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 774, in _compile_and_write_cache\n    executable = backend_compile_and_load(\n        backend, computation, executable_devices, compile_options, host_callbacks\n    )\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/profiler.py\", line 420, in wrapper\n    return func(*args, **kwargs)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 405, in backend_compile_and_load\n    raise e\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 379, in backend_compile_and_load\n    return backend.compile(  # pyrefly: ignore[bad-return]\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        module,\n        ^^^^^^^\n        executable_devices=executable_devices,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        compile_options=options,\n        ^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\njax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Ran out of memory on HBM, the total memory required for HLO temporaries (19.13G) exceeds available HBM (15.75G). HLO module: jit_step.\n"
+  },
+  "8,1,4,layer,noffn_noweights,lowmem,18": {
+   "error": "                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/stages.py\", line 661, in compile\n    return Compiled(self._lowering.compile(**kw), self._lowering.const_args,\n                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1257, in compile\n    executable = UnloadedMeshExecutable.from_hlo(\n        self._name, self._hlo, **self.compile_args,\n        compiler_options_kvs=compiler_options_kvs,\n        device_list=compilation_device_list)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1754, in from_hlo\n    xla_executable = _cached_compilation(\n        hlo, name, tuple_args, allow_prop_to_inputs, allow_prop_to_outputs,\n        tuple(host_callbacks), backend, device_list, compiler_options_kvs,\n        pgle_profiler)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/interpreters/pxla.py\", line 1534, in _cached_compilation\n    xla_executable = compiler.compile_or_get_cached(\n        backend, computation, dev, compile_options, host_callbacks,\n        da, pgle_profiler)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 509, in compile_or_get_cached\n    return _compile_and_write_cache(\n        backend,\n    ...<5 lines>...\n        cache_key,\n    )\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 774, in _compile_and_write_cache\n    executable = backend_compile_and_load(\n        backend, computation, executable_devices, compile_options, host_callbacks\n    )\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/profiler.py\", line 420, in wrapper\n    return func(*args, **kwargs)\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 405, in backend_compile_and_load\n    raise e\n  File \"/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/venv/lib/python3.13/site-packages/jax/_src/compiler.py\", line 379, in backend_compile_and_load\n    return backend.compile(  # pyrefly: ignore[bad-return]\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        module,\n        ^^^^^^^\n        executable_devices=executable_devices,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        compile_options=options,\n        ^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\njax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Ran out of memory on HBM, the total memory required for HLO temporaries (16.44G) exceeds available HBM (15.75G). HLO module: jit_step.\n"
+  },
+  "8,1,8,layer,none,hybrid,18": {
+   "stub": false,
+   "compile_s": 92.84643787699997,
+   "argument_mb": 2161.07080078125,
+   "temp_mb": 7767.9130859375,
+   "output_mb": 2161.01318359375,
+   "alias_mb": 2161.0078125,
+   "code_mb": 584.45166015625,
+   "collectives": {
+    "all-gather": [
+     956,
+     {
+      "bf16[2304,9216]": 108,
+      "bf16[2048,2304]": 108,
+      "bf16[2304,2048]": 610,
+      "bf16[9216,2304]": 126,
+      "bf16[2304,32000]": 3,
+      "bf16[32000,2304]": 1
+     }
+    ],
+    "all-reduce": [
+     1,
+     {
+      "f32[32768,2304]": 1
+     }
+    ],
+    "reduce-scatter": [
+     163,
+     {
+      "f32[288,32000]": 1,
+      "f32[9216,288]": 18,
+      "f32[288,9216]": 18,
+      "f32[2048,288]": 18,
+      "f32[288,2048]": 108
+     }
+    ],
+    "collective-permute-start": [
+     1,
+     {
+      "(f32[672,2304], f32[672,2304], u32[], u32[])": 1
+     }
+    ]
+   },
+   "cost": {
+    "flops": 175519257591808.0,
+    "bytes accessed": 548049944576.0,
+    "optimal_seconds": -497.7397155761719
+   }
+  },
+  "4,2,4,layer,noffn_noweights,hybrid,18": {
+   "stub": false,
+   "compile_s": 159.73988863499994,
+   "argument_mb": 2369.86767578125,
+   "temp_mb": 12819.75341796875,
+   "output_mb": 2369.84130859375,
+   "alias_mb": 2369.8359375,
+   "code_mb": 172.16650390625,
+   "collectives": {
+    "all-gather": [
+     949,
+     {
+      "bf16[2304,4608]": 70,
+      "bf16[1024,2304]": 106,
+      "bf16[2304,1024]": 650,
+      "bf16[4608,2304]": 121,
+      "bf16[32000,2304]": 1,
+      "bf16[2304,32000]": 1
+     }
+    ],
+    "all-reduce": [
+     72,
+     {
+      "f32[4,2048,2304]": 72
+     }
+    ],
+    "reduce-scatter": [
+     164,
+     {
+      "f32[576,32000]": 1,
+      "f32[4608,576]": 18,
+      "f32[576,4608]": 18,
+      "f32[1024,576]": 18,
+      "f32[576,1024]": 108,
+      "f32[8000,2304]": 1
+     }
+    ]
+   },
+   "cost": {
+    "flops": 41433838911488.0,
+    "bytes accessed": 275191824384.0,
+    "optimal_seconds": -943.5637817382812
+   }
+  }
+ },
+ "topology_tries": [
+  [
+   "v5e:2x4",
+   "{'chips_per_host_bounds': (2, 4, 1)}",
+   "ok"
+  ]
+ ],
+ "topology": {
+  "name": "v5e:2x4",
+  "devices": [
+   "TPU_0(process=0,(0,0,0,0))",
+   "TPU_1(process=0,(1,0,0,0))",
+   "TPU_2(process=0,(0,1,0,0))",
+   "TPU_3(process=0,(1,1,0,0))",
+   "TPU_4(process=0,(0,2,0,0))",
+   "TPU_5(process=0,(1,2,0,0))",
+   "TPU_6(process=0,(0,3,0,0))",
+   "TPU_7(process=0,(1,3,0,0))"
+  ]
+ },
+ "status": "completed"
+}

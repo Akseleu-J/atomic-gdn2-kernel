@@ -1,0 +1,17 @@
+{
+  "name": "NB14_tpu_test_diagnosis",
+  "base": "7387421c84f002c96ee1d0fe318dc2e617fc9ada",
+  "overlay_commit": "7387421c84f002c96ee1d0fe318dc2e617fc9ada",
+  "overlay_sha256": {},
+  "worker_sha256": "8e87f9e0dde7107b2eec383052b418d116462096a22e3896836b218bff199fab",
+  "packages": [
+    "jax[tpu]==0.11.2",
+    "jaxlib==0.11.2",
+    "libtpu==0.0.48.1",
+    "numpy==2.1.3",
+    "optax==0.2.8",
+    "ml_dtypes==0.6.0"
+  ],
+  "run_id": "20261217T142225Z",
+  "devices": "[TpuDevice(id=0, process_index=0, coords=(0,0,0), core_on_chip=0)]"
+}

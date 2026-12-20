@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "atomic-gdn2"
+version = "0.4.0.dev0"
+description = "Gated DeltaNet-2 training and inference kernels for TPU (JAX/Pallas)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["jax>=0.11.1,<0.13", "jaxlib>=0.11.1,<0.13", "numpy>=1.24"]
+license = {text = "MIT"}
+authors = [{name = "Akseleu Omirbay"}]
+keywords = ["jax", "pallas", "tpu", "gated-deltanet", "linear-attention"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://github.com/Akseleu-J/atomic-gdn2"
+Changelog = "https://github.com/Akseleu-J/atomic-gdn2/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+training = ["optax>=0.2"]
+dev = ["pytest>=8", "ruff==0.14.0", "pre-commit>=3", "scipy", "optax>=0.2"]
+
+[tool.setuptools.packages.find]
+include = ["atomic_gdn2*"]
+
+[tool.setuptools.package-data]
+atomic_gdn2 = ["py.typed"]
+
+[tool.pytest.ini_options]
+markers = ["slow: tiny training smoke (deselect with -m 'not slow')"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 140
+extend-exclude = ["evidence"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B"]
+# Kernel code keeps the notation of the paper: short names, lambdas for layouts, several assignments on a line.
+per-file-ignores = {"__init__.py" = ["F401"]}
+ignore = ["E401", "E701", "E702", "E731", "E741", "B023", "B905"]

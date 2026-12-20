@@ -1,0 +1,100 @@
+{
+ "mode": "infer",
+ "argv": [
+  "infer",
+  "/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/source/atomic-ops-a5a5ef8d0e5e3cb8e799e00ccda1964ec6054a0c",
+  "/content/NB18_calibrate_8chips_and_inference-20261218T174855Z/results/infer.json",
+  "--shapes",
+  "1x2048,1x8192,4x2048",
+  "--reps",
+  "8",
+  "--steps",
+  "300"
+ ],
+ "env": {
+  "jax": "0.11.2",
+  "devices": [
+   "TPU_0(process=0,(0,0,0,0))"
+  ]
+ },
+ "rows": {
+  "prefill 1x2048": {
+   "first_ms": 22224.509921000048,
+   "median_ms": 54.1577449999977,
+   "tokens_per_s": 37815.45926626168
+  },
+  "prefill 1x8192": {
+   "first_ms": 44494.47452499998,
+   "median_ms": 249.11793600000465,
+   "tokens_per_s": 32884.02325234361
+  },
+  "prefill 4x2048": {
+   "first_ms": 19203.194692000012,
+   "median_ms": 211.5971209999543,
+   "tokens_per_s": 38715.08251760084
+  },
+  "decode B1 float32": {
+   "p50_ms": 4.738213999985419,
+   "p99_ms": 5.006098700001756,
+   "scan_ms_per_token": 3.904235109374987,
+   "tokens_per_s_scan": 256.13211601902884,
+   "state_mb": 18.0
+  },
+  "decode B1 bfloat16": {
+   "p50_ms": 4.719529999988481,
+   "p99_ms": 4.972518099942818,
+   "scan_ms_per_token": 3.8759549531253157,
+   "tokens_per_s_scan": 258.0009345035513,
+   "state_mb": 9.0
+  },
+  "decode B8 float32": {
+   "p50_ms": 5.334169500031294,
+   "p99_ms": 5.5289441100762815,
+   "scan_ms_per_token": 4.4546373437501785,
+   "tokens_per_s_scan": 1795.881321567947,
+   "state_mb": 144.0
+  },
+  "decode B8 bfloat16": {
+   "p50_ms": 5.038055000056829,
+   "p99_ms": 5.484737209958438,
+   "scan_ms_per_token": 4.314050062499852,
+   "tokens_per_s_scan": 1854.4059257773793,
+   "state_mb": 72.0
+  },
+  "decode B32 float32": {
+   "p50_ms": 7.405944500021633,
+   "p99_ms": 7.969005310010289,
+   "scan_ms_per_token": 6.260247140625452,
+   "tokens_per_s_scan": 5111.619282941428,
+   "state_mb": 576.0
+  },
+  "decode B32 bfloat16": {
+   "p50_ms": 6.042143999991367,
+   "p99_ms": 6.390795810031021,
+   "scan_ms_per_token": 6.224750195312545,
+   "tokens_per_s_scan": 5140.768544269796,
+   "state_mb": 288.0
+  },
+  "decode B128 float32": {
+   "p50_ms": 15.590023000072506,
+   "p99_ms": 15.941812710045722,
+   "scan_ms_per_token": 15.385279078125258,
+   "tokens_per_s_scan": 8319.641090033265,
+   "state_mb": 2304.0
+  },
+  "decode B128 bfloat16": {
+   "p50_ms": 11.449158999994324,
+   "p99_ms": 11.774090999998633,
+   "scan_ms_per_token": 14.896190593749914,
+   "tokens_per_s_scan": 8592.800903991236,
+   "state_mb": 1152.0
+  }
+ },
+ "model": {
+  "width": 2304,
+  "heads": 16,
+  "layers": 18,
+  "params": 1506912512,
+  "state_mb_per_session_f32": 18.0
+ }
+}

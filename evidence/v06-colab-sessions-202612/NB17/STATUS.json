@@ -1,0 +1,22 @@
+{
+  "name": "NB17_full_step_mfu",
+  "run_id": "20261218T164935Z",
+  "stages": [
+    {
+      "stage": "mfu_4layers",
+      "exit": 0,
+      "seconds": 596.5
+    },
+    {
+      "stage": "mfu_2layers",
+      "exit": 0,
+      "seconds": 87.8
+    },
+    {
+      "stage": "tests",
+      "exit": 0,
+      "seconds": 380.7
+    }
+  ],
+  "status": "completed"
+}

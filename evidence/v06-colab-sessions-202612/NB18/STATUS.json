@@ -1,0 +1,22 @@
+{
+  "name": "NB18_calibrate_8chips_and_inference",
+  "run_id": "20261218T174855Z",
+  "stages": [
+    {
+      "stage": "shardone",
+      "exit": 0,
+      "seconds": 401.8
+    },
+    {
+      "stage": "infer",
+      "exit": -9,
+      "seconds": 392.6
+    },
+    {
+      "stage": "aot",
+      "exit": 0,
+      "seconds": 710.7
+    }
+  ],
+  "status": "completed"
+}

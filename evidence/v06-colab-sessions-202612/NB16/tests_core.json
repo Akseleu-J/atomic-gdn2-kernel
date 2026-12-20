@@ -1,0 +1,11 @@
+{
+ "mode": "tests",
+ "files": [
+  "tests_gdn2/test_t12_precision_modes.py",
+  "tests_gdn2/test_t21_public_api.py"
+ ],
+ "env": "",
+ "exit": 0,
+ "seconds": 4.595027446746826,
+ "output": ".........                                                                [100%]\n=============================== warnings summary ===============================\n../../venv/lib/python3.13/site-packages/jax/_src/cloud_tpu_init.py:90\n  /content/NB16_e2e_global_highest-20261218T144749Z/venv/lib/python3.13/site-packages/jax/_src/cloud_tpu_init.py:90: UserWarning: Transparent hugepages are not enabled. TPU runtime startup and shutdown time should be significantly improved on TPU v5e and newer. If not already set, you may need to enable transparent hugepages in your VM image (sudo sh -c \"echo always > /sys/kernel/mm/transparent_hugepage/enabled\")\n    warnings.warn(\n\ntests_gdn2/test_t12_precision_modes.py::test_bf16_mode_is_accepted_everywhere\n  /content/NB16_e2e_global_highest-20261218T144749Z/source/atomic-ops-52002a228f639c528491736bfa1bd13fb13983c1/tests_gdn2/../atomic_gdn2/config.py:141: UserWarning: solve_dot_mode: single-pass bfloat16 is outside the numerical contract, see docs/NUMERICS.md\n    return BLRConfig(**kw)\n\ntests_gdn2/test_t12_precision_modes.py::test_bf16_mode_is_accepted_everywhere\n  /content/NB16_e2e_global_highest-20261218T144749Z/source/atomic-ops-52002a228f639c528491736bfa1bd13fb13983c1/tests_gdn2/../atomic_gdn2/config.py:141: UserWarning: b3_dot_mode: single-pass bfloat16 is outside the numerical contract, see docs/NUMERICS.md\n    return BLRConfig(**kw)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n============================= slowest 5 durations ==============================\n1.51s call     tests_gdn2/test_t12_precision_modes.py::test_bf16_mode_is_accepted_everywhere\n0.47s call     tests_gdn2/test_t12_precision_modes.py::test_error_ordering_against_float64\n0.29s call     tests_gdn2/test_t12_precision_modes.py::test_bf16_dot_is_one_bf16_pass_on_every_backend\n0.12s call     tests_gdn2/test_t12_precision_modes.py::test_bf16_einsum_matches_bf16_dot\n\n(1 durations < 0.005s hidden.  Use -vv to show these durations.)\n9 passed, 3 warnings in 2.46s\n"
+}

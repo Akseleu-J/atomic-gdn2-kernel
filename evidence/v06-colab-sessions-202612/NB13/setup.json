@@ -1,0 +1,17 @@
+{
+  "name": "NB13_confirm_tests",
+  "base": "7387421c84f002c96ee1d0fe318dc2e617fc9ada",
+  "overlay_commit": "7387421c84f002c96ee1d0fe318dc2e617fc9ada",
+  "overlay_sha256": {},
+  "worker_sha256": "84e7b6d5189ea7fc523b61a6090c5953534942c623c896ffd9d383969c08bcd9",
+  "packages": [
+    "jax[tpu]==0.11.2",
+    "jaxlib==0.11.2",
+    "libtpu==0.0.48.1",
+    "numpy==2.1.3",
+    "optax==0.2.8",
+    "ml_dtypes==0.6.0"
+  ],
+  "run_id": "20261217T124451Z",
+  "devices": "[TpuDevice(id=0, process_index=0, coords=(0,0,0), core_on_chip=0)]"
+}

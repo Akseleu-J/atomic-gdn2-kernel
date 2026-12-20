@@ -1,0 +1,17 @@
+{
+  "name": "NB14_tpu_test_diagnosis",
+  "run_id": "20261217T142225Z",
+  "stages": [
+    {
+      "stage": "t_default",
+      "exit": 0,
+      "seconds": 181.8
+    },
+    {
+      "stage": "t_highest",
+      "exit": 0,
+      "seconds": 186.7
+    }
+  ],
+  "status": "completed"
+}

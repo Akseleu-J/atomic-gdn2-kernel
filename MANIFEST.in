@@ -1,0 +1,2 @@
+include LICENSE NOTICE README.md CHANGELOG.md
+recursive-include atomic_gdn2 py.typed

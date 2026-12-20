@@ -1,0 +1,22 @@
+{
+  "name": "NB16_e2e_global_highest",
+  "run_id": "20261218T144749Z",
+  "stages": [
+    {
+      "stage": "e2e_small",
+      "exit": 0,
+      "seconds": 1097.5
+    },
+    {
+      "stage": "e2e_h16",
+      "exit": 0,
+      "seconds": 1369.3
+    },
+    {
+      "stage": "tests_core",
+      "exit": 0,
+      "seconds": 4.6
+    }
+  ],
+  "status": "completed"
+}
