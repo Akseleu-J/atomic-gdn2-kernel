@@ -1,4 +1,4 @@
-# Public API of `atomic_gdn2` (draft for 1.0.0)
+# Public API of `atomic_gdn2`
 
 Frozen by `tests/test_public_api.py`: exported names, signatures (parameter names, order, plain defaults),
 the fields of `LayerInputs` and `BLRConfig`, and the preset names. Anything not listed here is internal and may change

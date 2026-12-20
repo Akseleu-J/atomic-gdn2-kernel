@@ -370,7 +370,7 @@ def test_decode_long_three_documents_with_resets():
 
 
 # ---------------------------------------------------------------------------
-# Regression tests from the production audit (PR-prep/audit_probes/): A1-A6, B1
+# Regression tests from the November 2026 audit: A1-A6, B1
 # ---------------------------------------------------------------------------
 
 def test_a1_segment_ids_batch_rows_independent():

@@ -1,13 +1,10 @@
-# Hybrid fused kernel (0.5 line): Atomic + Marin + deltanet-tpu
+# Design of the fused kernel
 
-> **DRAFT.** Working notes, not a published claim. Numbers are CPU-only until the
-> TPU A/B lands; wording and scope may change.
+> Design notes from December 2026, kept for the reasoning. Phases 1 and 2 are done and measured on TPU; phase 1 is the default config since
+> 2026-12-18. Phases 3-5 are ideas. Current numbers are in `docs/NUMERICS.md`.
 
-Status: phase 1 (fused forward, `BLRConfig.fused`) and phase 2 (recompute
-backward, `BLRConfig(fused=True, recompute_bwd=True)`) implemented, CPU-verified;
-both off by default until TPU timing.
-Code from Marin (Apache-2.0, itself derived from this repository) and
-deltanet-tpu is not copied; the devices below are re-implemented here.
+No code from Marin (Apache-2.0, derived from the earlier `atomic_ops` port) or deltanet-tpu (Apache-2.0) is copied; the devices below are
+re-implemented here. The descriptions of both projects refer to the revisions read in December 2026.
 
 ## What each implementation does best
 

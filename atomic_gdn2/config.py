@@ -112,7 +112,7 @@ class BLRConfig:
     def with_(self, **kw): return dc.replace(self, **kw)
 
 
-# Named accuracy / speed points of the hybrid (fused) path, measured on TPU v5e at L=4096, B=16, H=6, D=128
+# Named accuracy / speed points of the hybrid (fused) path, measured on TPU v5e, batch 1, 16 heads, 4096 tokens, D=128
 # (docs/NUMERICS.md, "Hybrid presets"). `hybrid` equals the default config; `base` is the earlier three-kernel forward.
 PRESETS = {
     "base": dict(fused=False),

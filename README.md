@@ -3,7 +3,7 @@
 Gated DeltaNet-2 (GDN-2) for TPU in JAX/Pallas: differentiable training kernels, prefill and single-token decode with one
 numerical contract, measured on TPU v5e.
 
-> **Draft for 0.4.0.** Not on PyPI yet.
+> **Preview of 0.4.0.** Not on PyPI yet; interfaces may still change before 1.0.0.
 
 ## Install
 
@@ -60,9 +60,9 @@ tokens/s, MFU 0.47 (6ND over 197 TFLOP/s). The recurrence takes 17% of the step.
 | 128 | 21.3 ms | 22.0 ms | 2.5 GB |
 
 Prefill runs at 37,000 tokens/s. State size does not grow with context length. Against a float64 token-by-token reference the last hidden
-layer differs by 2e-5 and the loss by 2e-6; the loss on 16,384 tokens of English web text is 2.00 nats.
+layer differs by 2e-5 and the loss by 2e-6 (4e-3 and 3e-4 with bfloat16 dense layers, the setting of the speed numbers); the loss on 16,384 tokens of English web text is 2.00 nats.
 
-What is not shown here: multi-chip training speed, other TPU generations, agreement with checkpoints trained by others. See [known limitations](KNOWN_LIMITATIONS.md).
+What is not shown here: multi-chip training speed, other TPU generations, a comparison with the software that trained this checkpoint. See [known limitations](KNOWN_LIMITATIONS.md).
 
 ## Layout
 

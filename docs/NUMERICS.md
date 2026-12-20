@@ -1,9 +1,10 @@
 # Numerical contract of atomic_gdn2
 
-> **DRAFT.** Updated 2026-12-11 for 0.4.0-alpha.7 (CPU numbers; TPU check pending).
+All numbers are relative L2 errors against a float64 token-by-token reference unless said otherwise. Sections are kept in the order they were
+measured; each names where it ran. Session names (NB13, ...) refer to `evidence/v06-colab-sessions-202612`.
 
-Status: 2026-12-10, version 0.4.0-alpha.6. All numbers below are relative L2
-errors against a float64 token-serial reference unless said otherwise.
+**Current state (0.4.0).** Default config: `hybrid`, `wy_eps=0`. On TPU v5e its worst error over outputs and gradients is 1e-5 on ordinary inputs and
+3e-4 for nearly identical keys, up to the training limit g = -5.
 
 ## Precision modes
 
@@ -15,15 +16,14 @@ errors against a float64 token-serial reference unless said otherwise.
 | `default` | the backend's own matmul: bfloat16 on TPU, float32 on CPU. Not a contract mode |
 
 Stages and their config keys: `dot_mode` (scores, C/D, B5, wp recompute),
-`solve_dot_mode` (WY ladder), `b3_dot_mode` (backward B1–B3). B4 always uses
-`highest`.
+`solve_dot_mode` (WY ladder), `b3_dot_mode` (backward B1–B3), `b4_dot_mode` (backward B4).
 
 **Default preset: `dot_mode=highest`, `solve_dot_mode=bf16x3`,
-`b3_dot_mode=bf16x3`, `wy_eps=1e-3`, `bs2=16`, `g_max=5`.**
+`b3_dot_mode=bf16x3`, `wy_eps=0`, `bs2=16`, `g_max=5`.**
 
 ## Domain
 
-`g ∈ [-g_max, 0]`, both ends included. `k` normalised and `b` in (0, 1) as the
+Training: `g ∈ [-g_max, 0]`, both ends included. Prefill and decode accept any `g <= 0`. `k` normalised and `b` in (0, 1) as the
 layer constructs them. Gradients are correct for exact zeros in `g` since
 0.4.0-alpha.6 (before, `dg` was wrong by 3–97% there). Up to alpha.6 `dg` at
 `g = -g_max` had an error of about 1.2e-3 in every mode. It was not a float32
@@ -53,17 +53,17 @@ Forward output and state: ≤ 1e-6 (`highest`), ≤ 4e-5 (default), ≤ 1e-4 (al
 ### Thresholds
 
 * Default preset: every output and gradient ≤ **5e-3**, enforced by
-  `tests/test_t10`, `t13`, `t14` and the TPU attestations.
+  `test_domain_edge.py`, `test_zero_decay.py` and `test_numerics_contract.py`.
 * `bf16` (or `default` on TPU) in `solve_dot_mode` / `b3_dot_mode` is **outside
   the contract**; the config warns.
-* `wy_eps=1e-3` (training default) adds about 1e-3 of bias, mostly to `db`;
+* `wy_eps=1e-3` (the default before 0.4.0) adds about 1e-3 of bias, mostly to `db`;
   `wy_eps=0` removes it. Both are within the threshold.
 
 ## Hybrid presets (fused forward, backward knobs)
 
 Config keys: `fused`, `recompute_bwd`, `fused_group`, `b5_mode` (`matmul` | `split3`), `b4_dot_mode`,
 `wp_dot_mode`. Three presets, measured on TPU v5e (L=256, D=128, 2 seeds, float64 and 110-digit references
-agree; worst gradient, relative L2) and timed at B=16, L=4096, H=6:
+agree; worst gradient, relative L2) and timed at batch 1, 16 heads, 4096 tokens:
 
 | preset | keys on top of `fused=True, fused_group=8, b5_mode="split3", wp_dot_mode="bf16x3"` | natural | aligned, g = 0 | g = −4.7 | g = −5 | ms |
 |---|---|---|---|---|---|---|
@@ -96,8 +96,8 @@ reference (seeds 30, 31; natural, aligned, g = -4.7 and -5): hybrid and base 9e-
 fast 1.9e-4 on aligned keys and at most 5.0e-5 elsewhere, mid at most 5.0e-5, precise at most 1.5e-5. Speed and
 accuracy match NB12, so `mid` is now confirmed in two sessions as well.
 
-**Test suite on TPU: not passing.** `tests` (not slow) on the TPU backend gave 72 passed, 20 failed, 1 skipped
-(files t13, t14, t17, t19, t20; all use `interpret=True`, the Pallas interpreter running on the TPU backend). In the same
+**The Pallas interpreter on a TPU backend (NB13, NB14; resolved by running it on the CPU device).** The first run of the test suite on a TPU host gave
+72 passed, 20 failed, 1 skipped (files t13, t14, t17, t19, t20; all use `interpret=True`). In the same
 session the compiled kernels meet the contract (accuracy above). A diagnosis run (NB14) repeated the five files with
 `JAX_DEFAULT_MATMUL_PRECISION=highest`: the same 20 fail with identical numbers, so the default dot precision is not the
 cause. The failures include t17, which compares two interpret runs with each other (no float64 reference) and differ by
@@ -156,12 +156,12 @@ take 120.3 ms, which gives 39.4 ms per layer and 42 ms of fixed cost. A global `
 step 3.5× slower (695 ms): set precision per operation, not globally. Single chip, synthetic tokens; no collective cost is included.
 In the same session the full `tests` with the new default gave 97 passed, 1 skipped, 0 failed.
 
-**Eighth TPU session (NB19, 2026-12-20): real weights and stress.** A community-trained 1.45B GDN-2 checkpoint (paper recipe, Apache-2.0) on
+**Seventh TPU session (NB19, 2026-12-20): real weights and stress.** A community-trained 1.45B GDN-2 checkpoint (paper recipe, Apache-2.0) on
 eight windows of 2048 tokens of English web text:
 
 | Variant | Hidden layer vs float64 | Loss difference | Loss, nats |
 |---|---|---|---|
-| prefill, float32 dense products | 2.1e-5 | 1.9e-6 | 2.0039 |
+| float32 dense products (the package as is) | 2.1e-5 | 1.9e-6 | 2.0039 |
 | same, erase-gate guard on | 2.1e-4 | 5.5e-5 | 2.0237 |
 | guard on, default (bf16) dense products | 4.0e-3 | 3.2e-4 | 2.0238 |
 | guard on, `wy_eps=1e-3` | 2.8e-4 | 2.7e-5 | 2.0237 |
@@ -222,8 +222,8 @@ worst of the nine outputs/gradients, relative L2:
 * **`wy_eps=1e-3` is the whole error.** The ~1e-3 error is bias in `db` that disappears with `wy_eps=0` (1.7e-5 at
   most). Removing `wy_eps` changes outputs and gradients by up to 4e-3 in absolute value, so a model trained with
   `wy_eps=1e-3` should be evaluated, not assumed, under `wy_eps=0`. No stability issue appeared without it on the aligned
-  keys of these layers, but the earlier aligned-key stress (`test_t14`) is where `wy_eps` matters, so it stays in the
-  training default until the stress case is re-run without it.
+  keys of these layers, but the earlier aligned-key stress (`test_t14`) is where `wy_eps` matters, so it was kept
+  until the stress test without it (NB19, above).
 
 ## What this means for the first AdamW step
 
@@ -239,15 +239,9 @@ gradient errors into large update errors when `|g| ≲ 1e-8`.
 
 ## What is not established
 
-* All numbers are CPU interpret; the TPU MXU accumulates bf16x3 differently.
-  TPU attestations cover the default preset only
-  (`evidence/v04-edge-check-20261202`), and the zero-`g` fix has not yet run
-  on TPU.
-* Real checkpoint activations were used only for 8 layer segments (section "Clip, sanitize and `wy_eps`"); removing clipping, `sanitize`
-  or `wy_eps` (as Marin does) is not justified or ruled out here.
-* A bfloat16 training path for 1B would need `b3` and `solve` kept in `bf16x3`;
-  `dot_mode=bf16` alone has not been measured.
-* The historical seed 0/1 parameter-update gate failures of the earlier kernel
-  generation are described in `KNOWN_LIMITATIONS.md` and were not re-examined.
+* Other TPU generations and head dimensions other than 128.
+* A long training run with `wy_eps=0`, and training with bfloat16 in `dot_mode`.
+* Removing the clip and the replacement of non-finite values: they never acted on the inputs measured here, which does not prove they are unnecessary.
+* The October 2026 comparison of whole-model parameter updates (see `KNOWN_LIMITATIONS.md`) has not been repeated with the current kernels.
 
 Script and raw results: `evidence/v04-numerics-20261210/` (`ref`, then `kern` per config).
