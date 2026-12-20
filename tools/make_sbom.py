@@ -1,6 +1,6 @@
 """Write a CycloneDX 1.5 SBOM (JSON) for atomic-gdn2-kernel and its installed runtime dependency closure.
 
-Usage: python tools/make_sbom.py [--wheel dist/atomic_gdn2_kernels-*.whl] [-o sbom.cdx.json]
+Usage: python tools/make_sbom.py [--wheel dist/atomic_gdn2_kernel-*.whl] [-o sbom.cdx.json]
 Uses only the standard library. Versions are those installed in the current environment, so run it in the
 environment the release is tested in (CI does). The wheel, if given, is recorded with its SHA-256.
 """
@@ -12,7 +12,7 @@ import sys
 from datetime import UTC, datetime
 from importlib import metadata
 
-ROOT = "atomic_gdn2_kernels"
+ROOT = "atomic_gdn2_kernel"
 
 
 def norm(name):
