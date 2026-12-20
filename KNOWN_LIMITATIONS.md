@@ -4,10 +4,10 @@
 
 - One TPU v5e chip, head dimension 128, 16 and 24 heads, up to 8192 tokens per call. Other TPU generations and head dimensions are not
   measured. CPU runs use the Pallas interpreter and say nothing about speed.
-- Multi-chip: splitting batch and heads over 8 chips gives bit-identical results for the kernel alone. A full training step on 8
-  chips has not been measured.
-- Full-step and inference numbers use synthetic tokens or random weights. No published checkpoint has been compared yet, and no
-  claim is made about the quality of models trained with this package.
+- Multi-chip: splitting batch and heads over 8 chips gives bit-identical results for the kernel alone. Models have been trained on 8 chips,
+  but the speed of a full step there has not been measured for this version.
+- Full-step and inference numbers use synthetic tokens or random weights. No checkpoint trained by others has been compared
+  yet. Results of models trained with an earlier revision are in [Atomic-GDN2](https://github.com/Akseleu-J/atomic-gdn2).
 - A timing session runs on one machine. Differences below about 1% are not resolved.
 
 ## Inputs

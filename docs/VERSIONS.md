@@ -24,6 +24,6 @@ The SBOM lists what was installed in CI, not every version the range allows.
 `publish.yml` (GitHub release) and `publish-testpypi.yml` (manual) run the secret scan and `tests` with the pinned
 versions before building, check the wheel in a clean environment, and publish through PyPI Trusted Publishing (OIDC,
 no stored token). One-time setup that only the project owner can do: on pypi.org and test.pypi.org add a pending
-trusted publisher for project `atomic-gdn2-kernels`, repository `Akseleu-J/atomic-gdn2-kernels`, workflow `publish.yml` / `publish-testpypi.yml`, environment `pypi` /
+trusted publisher for project `atomic-gdn2-kernel`, repository `Akseleu-J/atomic-gdn2-kernel`, workflow `publish.yml` / `publish-testpypi.yml`, environment `pypi` /
 `testpypi`; create those two environments in the repository settings (add a required reviewer for `pypi`). Until then
 the publish job fails at the credential exchange and nothing is uploaded.

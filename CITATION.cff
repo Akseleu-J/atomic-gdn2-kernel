@@ -5,6 +5,6 @@ type: software
 authors:
   - family-names: "Omirbay"
     given-names: "Akseleu"
-repository-code: "https://github.com/Akseleu-J/atomic-gdn2-kernels"
+repository-code: "https://github.com/Akseleu-J/atomic-gdn2-kernel"
 version: "0.4.0.dev0"
 license: MIT

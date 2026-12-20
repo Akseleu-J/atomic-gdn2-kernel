@@ -8,7 +8,7 @@ numerical contract, measured on TPU v5e.
 ## Install
 
 ```bash
-pip install "git+https://github.com/Akseleu-J/atomic-gdn2-kernels"      # after the repository is published
+pip install "git+https://github.com/Akseleu-J/atomic-gdn2-kernel"
 pip install -e ".[dev]"                                          # from a checkout
 ```
 
@@ -61,8 +61,7 @@ tokens/s, MFU 0.47 (6ND over 197 TFLOP/s). The recurrence takes 17% of the step.
 
 Prefill runs at 33,000–39,000 tokens/s. State size does not grow with context length.
 
-What is not shown: multi-chip training speed, quality of a model trained with this package, other TPU generations, agreement
-with published checkpoints. See [known limitations](KNOWN_LIMITATIONS.md).
+What is not shown here: multi-chip training speed, other TPU generations, agreement with checkpoints trained by others. See [known limitations](KNOWN_LIMITATIONS.md).
 
 ## Layout
 
@@ -79,8 +78,8 @@ tools/           secret scan, SBOM
 
 | Repository | Contents |
 |---|---|
-| `atomic-gdn2-kernels` (this one) | TPU kernels: the package `atomic_gdn2` |
-| [`atomic-gdn2`](https://github.com/Akseleu-J/atomic-gdn2) | language models trained with GDN-2 layers, their results and paper |
+| `atomic-gdn2-kernel` (this one) | TPU kernels: the package `atomic_gdn2` |
+| [`atomic-gdn2`](https://github.com/Akseleu-J/atomic-gdn2) | models of 307M and 334M parameters trained on TPU v5e-8 with an earlier revision of these kernels, their results and paper |
 | [`atomic-ops`](https://github.com/Akseleu-J/atomic-ops) | first-generation port and the development history of these kernels |
 
 ## Coming from `atomic-ops`

@@ -1,4 +1,4 @@
-atomic-gdn2-kernels
+atomic-gdn2-kernel
 Copyright (c) 2026 Omirbay Akseleu. Licensed under the MIT License (see LICENSE).
 
 The package implements the Gated DeltaNet-2 recurrence published in arXiv:2605.22791. Methods from these projects influenced

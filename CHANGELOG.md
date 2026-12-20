@@ -6,7 +6,7 @@ Entries up to this point describe the `atomic-ops` distribution, where `atomic_g
 
 ### Changed — 2026-12-20
 
-- `atomic_gdn2` is now its own distribution, `atomic-gdn2-kernels` (import name `atomic_gdn2` unchanged). The first-generation `atomic_ops` port is not included and stays in the `atomic-ops` repository and on PyPI (`docs/LEGACY.md`).
+- `atomic_gdn2` is now its own distribution, `atomic-gdn2-kernel` (import name `atomic_gdn2` unchanged). The first-generation `atomic_ops` port is not included and stays in the `atomic-ops` repository and on PyPI (`docs/LEGACY.md`).
 - Test modules have descriptive names (index in `tests/README.md`); recorded sessions are in `evidence/`.
 
 ### Changed (draft) — 2026-12-18
@@ -46,7 +46,7 @@ OLD uses block rematerialization in the current synthetic 34,873,952-parameter s
 The evidence does not isolate how much each protocol change contributes to the ratio
 difference, and the incomplete original timing provenance does not establish that
 the earlier figures were single-run measurements. Historical records remain unchanged.
-See [current methods](benchmarks/README.md) and [scope](KNOWN_LIMITATIONS.md).
+See [methods](https://github.com/Akseleu-J/atomic-ops/blob/2fa5fcc91d0402baf15bf9929036f93ecd2024bf/benchmarks/README.md) and [scope](https://github.com/Akseleu-J/atomic-ops/blob/2fa5fcc91d0402baf15bf9929036f93ecd2024bf/KNOWN_LIMITATIONS.md).
 
 
 ## [0.5.0-dev] - 2026-12-11 (hybrid kernel, phases 1-2; DRAFT, not released)
