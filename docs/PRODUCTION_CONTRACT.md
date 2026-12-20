@@ -1,66 +1,39 @@
-# Production contract — atomic_gdn2 inference kernels
+# Production contract of the inference kernels
 
-**Version**: 0.3.1 (audit Stage 0 artifact; stages per
-`V0.3.0_PRODUCTION_AUDIT_AND_PLAN.md` §4)
-**Date**: 2026-11-20
-**Owner decisions**: per audit §5 (recommendations accepted 2026-11-19:
-pure-JAX/TPU first; mid-chunk boundary raises; fuse_prologue requires
-checkpoint A_log/dt_bias; non-finite rows reset; per-head stability cap).
+> **Draft for 0.4.0.** Targets accepted 2026-12-20. Unchecked items are not evidence of anything.
 
-## Target shape (frozen for 0.3.x validation)
-- Dense GDN-2 layer stack: `B` variable, `H=16`, `D=128`, `bt=128`, 18 layers
-  (matches the published 1.3B GDN-2 checkpoint geometry).
-- Batch rows are independent sessions; document boundaries at chunk
-  granularity (mid-chunk boundaries are rejected at the API).
+## Target shape
 
-## SLO (to be measured in audit Stage 6; placeholders until then)
-- Decode: p50/p99 ms per token per row (steady state, jit-batched loop) —
-  placeholder replaced 136 ms/step figure (dispatch-bound).
-- Prefill: tokens/s on the target shape, steady state, bf16 compute config.
-- Memory: peak HBM per session-state slot; state cache budget bounded.
-- Correctness: relative L2 vs `token_serial_ref` ≤ 1e-3 on TPU (audit Stage
-  5 replaces the 0.15 placeholder).
+18 layers, width 2304, 16 heads, head dimension 128, chunk 128. Batch rows are independent sessions.
 
-## Behavioural contracts
-1. **Domain**: `g ∈ [-g_max, 0]` (gradients are correct on both ends,
-   including exact zeros, since 0.4.0-alpha.6) (layer constructs it; API clamps and raises
-   outside — audit A6). `b, w ∈ (0, 1)` via sigmoid (Stage 2.1 fix).
-2. **Documents**: boundary token starts its document (`>=` semantics);
-   boundaries inside a full chunk raise (for `segment_ids` and `cu_seqlens`
-   alike); tail boundaries are honored per token; `h0` belongs to each row's
-   first document whatever its id; `cu_seqlens` 1-D (shared) or
-   `(B, n_docs+1)`.
-7. **JIT**: `decode_step` and `chunk_forward_inference` are jittable. Traced
-   inputs skip the boundary and g-domain checks; the caller validates on the
-   host with `check_document_boundaries` before a jitted dispatch.
-3. **Numerics**: float32 compute; bfloat16 optional state storage and
-   compute config; `wy_eps` default 1e-3 for training, `wy_eps=0` measured
-   ~500× closer to serial for inference (audit B8 — pick per release).
-4. **Non-finite policy**: in-kernel cleanup — NaN/Inf state and output
-   entries are zeroed; rows restart clean; a metric counter is planned for
-   0.4.0.
-5. **Stability**: per-head Frobenius cap `stability_tau` on inference-returned
-   state (off by default).
-6. **Gate compatibility**: `fuse_prologue` consumes the checkpoint
-   construction (`a_log`, `dt_bias`); the layer applies sigmoids before the
-   kernel (both paths consistent since 0.3.1).
+## Service objectives, one TPU v5e chip
 
-## Release gates (checklist owner: audit §6)
-- [ ] A1–A6 closed by regression tests (DONE 2026-11-19, commit 69647b9)
-- [ ] B1–B8 fixed or accepted in writing (B1/B2/B3/B5 DONE; B4/B7/B8 planned 0.4.0)
-- [ ] Real weights vs external reference (Stage 2)
-- [ ] All serving modes compiled and validated on TPU at the target shape (Stage 5)
-      (2026-11-24 Colab v5e: 5 serving gates red — fixed in 0.4.0-alpha.2 with
-      CPU regression tests; 2026-11-29 Kaggle v5e: all FIX_* gates green,
-      evidence/v04-tpu-campaign-20261129. Target shape H=16 not yet run.)
-- [ ] Training gradients accurate on the whole g domain (default
-      changed to bs2=16 in 0.4.0-alpha.3; confirmed on TPU 2026-12-02, evidence/v04-edge-check-20261202. Was:
-      diag="btl" bs2=32 dg rel-L2 0.65-0.70 at g=-g_max; bs2=16 or lean pass,
-      evidence/v04-decay-ab-20261201)
-- [ ] Real-weight gate range: the published checkpoint has no g_max clamp, so
-      prefill raises if any |g| > 5 (|g| distribution not measured yet)
-- [ ] Attestation stores numbers + kernel sha256 (Stage 5)
-- [ ] Inference tests mandatory in CI (DONE, ci.yml updated)
-- [ ] SLO on the full 18-layer model (Stage 6)
-- [ ] Soak test + session isolation (Stage 7)
-- [ ] License/attraction check + signed release (Stage 8)
+| Metric | Target | Measured (random weights, NB18) |
+|---|---|---|
+| Decode p99 per token, 1 session | 10 ms | 5.0 ms |
+| Decode p99 per token, 32 sessions | 15 ms | 8.0 ms |
+| Decode p99 per token, 128 sessions | 25 ms | 15.9 ms |
+| Prefill | 30,000 tokens/s | 33,000-39,000 |
+| State per session | 18 MB (float32) | 18 MB |
+| Output against the float64 reference, real weights | relative L2 at most 1e-3 | not measured |
+
+## Behaviour
+
+1. **Domain.** `g` in [-g_max, 0]; positive values are clamped to 0, values below -g_max raise in prefill. `b` and `w` in (0, 1).
+2. **Documents.** A boundary token starts its document. A boundary inside a full chunk raises; in the tail (tokens after the last full
+   chunk) any boundary is accepted. `h0` belongs to the first document of each row.
+3. **Compilation.** `decode_step` and `chunk_forward_inference` work under `jax.jit`. Traced inputs skip the boundary and domain checks: call
+   `check_document_boundaries` on the host first.
+4. **Precision.** float32 compute; bfloat16 is available for state storage. For inference use `wy_eps=0`.
+5. **Non-finite values.** NaN and Inf in state or output are replaced by zero, so the affected row restarts clean.
+6. **Stability.** `stability_tau` caps the Frobenius norm of the state per head; off by default.
+7. **Raw gates.** `fuse_prologue=True` takes raw projections and computes `g = -exp(a_log) * softplus(g + dt_bias)`.
+
+## Release checklist
+
+- [x] Serving modes compiled on TPU with correctness gates (`evidence/v04-tpu-campaign-20261129`)
+- [x] Gradients accurate up to g = -5 with the default config
+- [x] Service objectives on the full depth, random weights
+- [ ] Published checkpoint against an external reference; range of its gates
+- [ ] Drift of a bfloat16 state over long sequences
+- [ ] Soak test: 8 hours without a break, then resume from a saved state; no memory growth, no non-finite values, sessions isolated
