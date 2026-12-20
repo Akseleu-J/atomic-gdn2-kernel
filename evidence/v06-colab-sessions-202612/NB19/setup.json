@@ -1,0 +1,17 @@
+{
+  "name": "NB19_checkpoint_numerics_soak",
+  "base": "a5a5ef8d0e5e3cb8e799e00ccda1964ec6054a0c",
+  "overlay_commit": "a5a5ef8d0e5e3cb8e799e00ccda1964ec6054a0c",
+  "overlay_sha256": {},
+  "worker_sha256": "98170c2eced5789e277b91e01a648da726d4ed328738b7587a380f73cc79027a",
+  "packages": [
+    "jax[tpu]==0.11.2",
+    "jaxlib==0.11.2",
+    "libtpu==0.0.48.1",
+    "numpy==2.1.3",
+    "optax==0.2.8",
+    "ml_dtypes==0.6.0"
+  ],
+  "run_id": "20261220T064132Z",
+  "devices": "[TpuDevice(id=0, process_index=0, coords=(0,0,0), core_on_chip=0)]"
+}

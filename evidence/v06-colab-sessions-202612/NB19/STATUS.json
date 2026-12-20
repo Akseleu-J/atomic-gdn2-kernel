@@ -1,0 +1,32 @@
+{
+  "name": "NB19_checkpoint_numerics_soak",
+  "run_id": "20261220T064132Z",
+  "stages": [
+    {
+      "stage": "ckpt",
+      "exit": 0,
+      "seconds": 394.2
+    },
+    {
+      "stage": "stress",
+      "exit": 0,
+      "seconds": 364.4
+    },
+    {
+      "stage": "ref64",
+      "exit": 0,
+      "seconds": 238.4
+    },
+    {
+      "stage": "real",
+      "exit": 0,
+      "seconds": 431.5
+    },
+    {
+      "stage": "soak",
+      "exit": 0,
+      "seconds": 1205.1
+    }
+  ],
+  "status": "completed"
+}

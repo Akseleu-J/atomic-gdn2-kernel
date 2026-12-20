@@ -46,20 +46,21 @@ TPU v5e, one chip, JAX 0.11.2, head dimension 128. Sessions, raw numbers and lim
 | `lowmem` | 4.51 (34 MB of temporaries instead of 168) | 16.90 | 1.9e-4 |
 
 \* relative L2, worst of outputs and gradients, two seeds, up to the domain edge g = -5 and nearly identical keys;
-`wy_eps=0`. The training default `wy_eps=1e-3` adds about 1e-3 of bias to one gradient (`db`).
+`wy_eps=0`, the default.
 
 **Full training step** at the width of a 1.3B model (d=2304, 16 heads, 4 layers, 4×2048 tokens, AdamW): 199 ms, 41,000
 tokens/s, MFU 0.47 (6ND over 197 TFLOP/s). The recurrence takes 17% of the step.
 
-**Inference**, 18 layers, 1.51B parameters, random weights:
+**Inference** with real weights: a community-trained 1.45B GDN-2 checkpoint (18 layers, 16 heads; Apache-2.0):
 
 | Sessions | p50 per token | p99 | Recurrent state |
 |---|---|---|---|
-| 1 | 4.7 ms | 5.0 ms | 18 MB |
-| 32 | 7.4 ms | 8.0 ms | 576 MB |
-| 128 | 15.6 ms | 15.9 ms | 2.3 GB |
+| 1 | 8.7 ms | 9.3 ms | 19 MB |
+| 32 | 11.1 ms | 11.9 ms | 617 MB |
+| 128 | 21.3 ms | 22.0 ms | 2.5 GB |
 
-Prefill runs at 33,000–39,000 tokens/s. State size does not grow with context length.
+Prefill runs at 37,000 tokens/s. State size does not grow with context length. Against a float64 token-by-token reference the last hidden
+layer differs by 2e-5 and the loss by 2e-6; the loss on 16,384 tokens of English web text is 2.00 nats.
 
 What is not shown here: multi-chip training speed, other TPU generations, agreement with checkpoints trained by others. See [known limitations](KNOWN_LIMITATIONS.md).
 

@@ -21,7 +21,8 @@ grads = jax.grad(lambda *a: sum(jnp.sum(t ** 2) for t in fn(*a)), argnums=range(
   default `bs2` of the trained models, `g_max = 160 / bs2`). Larger magnitudes are clipped by the kernel
   (`clip`), which changes the semantics.
 - Keep `q`, `k` normalised; the numerical thresholds in `docs/NUMERICS.md` were measured with unit-norm `q`, `k`.
-- Gates of the published checkpoints rarely approach the limit (about 0.01% of tokens reach `|g| >= 4.5`).
+- The limit applies to training. Prefill and decode accept any `g <= 0`. In a 1.45B community checkpoint 0.1-0.8% of the gates are below -5,
+  the lowest is -14.
 
 ## Choosing a preset
 
@@ -39,8 +40,8 @@ in `docs/NUMERICS.md`; the contract per preset is tested by `tests/test_hybrid_c
 
 ## `wy_eps`
 
-The default `wy_eps=1e-3` adds a bias of about 1e-3 to `db`. Set `wy_eps=0.0` when comparing against a float64
-reference. Dropping it from the training default is pending a re-run of the aligned-key stress test without it.
+The default is `0` since 0.4.0. A positive value shrinks the triangular coupling and biases outputs and gradients by about that amount.
+Earlier versions used `1e-3`; set it explicitly to continue a run that was trained with it.
 
 ## Inference
 

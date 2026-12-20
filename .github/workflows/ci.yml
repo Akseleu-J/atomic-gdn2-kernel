@@ -49,7 +49,7 @@ jobs:
                       pytest pytest-xdist
           pip install -e .
       - name: Run tests (CPU, Pallas interpreter)
-        run: pytest tests/ -v -m "not slow"
+        run: pytest tests/ -v -n auto -m "not slow"
 
   package:
     runs-on: ubuntu-latest

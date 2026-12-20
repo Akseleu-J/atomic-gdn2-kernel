@@ -6,23 +6,22 @@
   measured. CPU runs use the Pallas interpreter and say nothing about speed.
 - Multi-chip: splitting batch and heads over 8 chips gives bit-identical results for the kernel alone. Models have been trained on 8 chips,
   but the speed of a full step there has not been measured for this version.
-- Full-step and inference numbers use synthetic tokens or random weights. No checkpoint trained by others has been compared
-  yet. Results of models trained with an earlier revision are in [Atomic-GDN2](https://github.com/Akseleu-J/atomic-gdn2).
+- Full-step numbers use synthetic tokens. One checkpoint trained by others has been compared (evidence, NB19), against our own float64
+  recurrence, not against the software it was trained with. Results of models trained with an earlier revision are in [Atomic-GDN2](https://github.com/Akseleu-J/atomic-gdn2).
 - A timing session runs on one machine. Differences below about 1% are not resolved.
 
 ## Inputs
 
-- `g` must lie in [-5, 0]. Outside this range prefill raises an error, but **under `jax.jit` it cannot check and returns a wrong result without
-  an error** (36% relative error in a test with gates down to -43). Clamp `g` yourself, use `make_cfg(diag="lean")` (2e-6 in the same test;
-  its speed for prefill is not measured), or use `decode_step`, which is accurate for any `g <= 0`.
-  Gates of a trained model can exceed the range.
+- Training needs `g` in [-5, 0]: the layer must clamp it, the kernel does not check. Prefill and decode accept any `g <= 0`.
 - The number of tokens in a training call must be divisible by 128. Inference accepts any length.
 - Document boundaries inside a full chunk are rejected.
 - Values above `clip=1e4` are clipped and non-finite values are replaced by zero.
 
 ## Numerics
 
-- `wy_eps=1e-3` (training default) biases `db` by about 1e-3. Use `wy_eps=0` for reference-grade gradients.
+- `wy_eps` is 0 by default since 0.4.0. No long training run has been made with the new default yet.
+- A bfloat16 state drifts: after 2048 tokens the hidden layer differs by 1.7% and the state by 5-10%, while the loss changes by 4e-4. Use float32
+  unless memory forces otherwise.
 - Nearly identical keys with zero decay are the hardest case: up to 1.9e-4 with the default preset, 1.5e-5 with `precise`.
 - Do not set `jax_default_matmul_precision="highest"` globally: dense layers of the model then run about 3.5 times slower.
 - Five test modules run on the CPU device even on a TPU host, because the Pallas interpreter does not reach their tolerances on a TPU backend.

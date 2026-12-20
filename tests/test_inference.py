@@ -480,24 +480,22 @@ def test_a5_decode_nan_guard_resets_row():
     assert bool(jnp.isfinite(o).all())
 
 
-def test_a6_prefill_g_domain_checked():
-    """Audit A6: out-of-domain g raises loudly (was 58%/205% silent error)."""
-    key = jax.random.PRNGKey(25)
-    B, H, D, bt, nc, scale = 1, 2, 16, 16, 2, 1.0
-    L = bt * nc
-    cfg = make_cfg(bt=bt, bc=bt // 2, mb=8, score_bs=bt, bs2=bt // 4,
-                   interpret=True, g_max=160.0 / (bt // 4))
-    q, k, v, w, b, g = (jnp.asarray(x) for x in [
-        jax.random.normal(key, (B, L, H, D)) * 0.5,
-        jax.random.normal(key + 1, (B, L, H, D)) * 0.5,
-        jax.random.normal(key + 2, (B, L, H, D)),
-        jax.nn.sigmoid(jax.random.normal(key + 3, (B, L, H, D))),
-        jax.nn.sigmoid(jax.random.normal(key + 4, (B, L, H, D))),
-        -jnp.full((B, L, H, D), 50.0)])                   # |g| > g_max=40
+@pytest.mark.parametrize("jit", [False, True])
+def test_prefill_accepts_any_decay(jit):
+    """Gates of trained models go below -g_max. Prefill used to raise eagerly and to be silently wrong under jit."""
+    rng = np.random.default_rng(25)
+    B, H, L, D, bt = 1, 2, 64, 16, 32
+    cfg = make_cfg(bt=bt, bc=bt // 2, mb=8, score_bs=bt, bs2=bt // 2, interpret=True, wy_eps=0.0)
+    q, k, v = (jnp.asarray(rng.normal(size=(B, H, L, D)) * 0.3, jnp.float32) for _ in range(3))
+    w, b = (jnp.asarray(rng.uniform(size=(B, H, L, D)), jnp.float32) for _ in range(2))
+    g = jnp.asarray(-np.where(rng.random((B, H, L, D)) < 0.2, 45.0, 0.5) * rng.random((B, H, L, D)), jnp.float32)
+    run = lambda *x: chunk_forward_inference(*x, 1.0, cfg)
+    o, h = (jax.jit(run) if jit else run)(q, k, v, w, b, g)
     hm = lambda t: jnp.transpose(t, (0, 2, 1, 3))
-    with pytest.raises(ValueError, match="outside the layer domain"):
-        chunk_forward_inference(hm(q), hm(k), hm(v), hm(w), hm(b), hm(g),
-                                scale, cfg)
+    ref_o, ref_h = token_serial_ref(hm(q), hm(k), hm(v), hm(g), hm(b), hm(w), 1.0)
+    assert float(g.min()) < -40
+    np.testing.assert_allclose(np.asarray(hm(o)), np.asarray(ref_o), atol=2e-5)
+    np.testing.assert_allclose(np.asarray(h), np.asarray(ref_h), atol=2e-5)
 
 
 def test_b1_stability_tau_per_head_consistent():

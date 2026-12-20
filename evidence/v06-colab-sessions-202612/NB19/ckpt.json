@@ -1,0 +1,12 @@
+{
+ "mode": "ckpt",
+ "checkpoint": "https://huggingface.co/LLM-OS-Models2/gdn2-1.3b-paper-matched/resolve/8b1f11f6ac0322825120580bbf7ac7133e72a167/model-100b.pth",
+ "rows": {},
+ "parameters": 1450096416,
+ "tensors": 399,
+ "tokens": [
+  8,
+  2049
+ ],
+ "status": "completed"
+}

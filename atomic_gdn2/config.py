@@ -42,7 +42,7 @@ class BLRConfig:
     btl_dm_scaling: bool = True     # B4 BTL diagonal: unit-scale dM rows/cols (float32 underflow fix)
     # numerics
     clip: float = 1e4
-    wy_eps: float = 1e-3
+    wy_eps: float = 0.0              # > 0 shrinks the triangular coupling: a bias, not a regulariser (docs/NUMERICS.md)
     dot_mode: str = "highest"        # scores / cd / B5 / wp recompute
     solve_dot_mode: str = "bf16x3"   # ladder
     b3_dot_mode: str = "bf16x3"      # B1/B2/B3

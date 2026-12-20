@@ -156,6 +156,23 @@ take 120.3 ms, which gives 39.4 ms per layer and 42 ms of fixed cost. A global `
 step 3.5× slower (695 ms): set precision per operation, not globally. Single chip, synthetic tokens; no collective cost is included.
 In the same session the full `tests` with the new default gave 97 passed, 1 skipped, 0 failed.
 
+**Eighth TPU session (NB19, 2026-12-20): real weights and stress.** A community-trained 1.45B GDN-2 checkpoint (paper recipe, Apache-2.0) on
+eight windows of 2048 tokens of English web text:
+
+| Variant | Hidden layer vs float64 | Loss difference | Loss, nats |
+|---|---|---|---|
+| prefill, float32 dense products | 2.1e-5 | 1.9e-6 | 2.0039 |
+| same, erase-gate guard on | 2.1e-4 | 5.5e-5 | 2.0237 |
+| guard on, default (bf16) dense products | 4.0e-3 | 3.2e-4 | 2.0238 |
+| guard on, `wy_eps=1e-3` | 2.8e-4 | 2.7e-5 | 2.0237 |
+
+The guard limits the spread of the erase gate and is on by default in the reference implementation. Here it would act on 90-99.7% of the tokens and
+makes the loss worse, so this model was most likely trained without it; the package does not have it. Gates reach -14; 0.1-0.8% are below -5.
+
+**`wy_eps` (decision, 2026-12-20): default 0.** With nearly identical keys (spread 1e-2 to 1e-6, erase gate 0.9999, 1024 tokens, three seeds) all outputs stay
+finite. The worst error is 2.7e-4 with `wy_eps=0` and 1.9e-3 with `1e-3`; on ordinary inputs 9.5e-6 against 1.0e-3. Signs of the first AdamW step that differ from
+float64 (of 786,432): 1-5 against 5-82 on ordinary inputs, 16-189 against 266-758 on identical keys. Seeds 0 and 1 behave like seed 2.
+
 **Threshold for the hybrid presets** (enforced by `tests/test_hybrid_contract.py`): fast and mid
 ≤ 5e-4, precise ≤ 1e-4, on natural gates and at g = −4.7 / −5. The measured values above, and those on CPU interpret (≤ 4.0e-5 for fast and mid, ≤ 9.5e-6 for precise), are about 10× lower.
 

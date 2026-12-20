@@ -6,6 +6,8 @@ Entries up to this point describe the `atomic-ops` distribution, where `atomic_g
 
 ### Changed — 2026-12-20
 
+- **Prefill accepts any `g <= 0`.** It raised an error below `-g_max`, and under `jax.jit` returned wrong results without one (36% in a test with gates down to -43). It now uses the pairwise diagonal form; `cfg.g_max` and `cfg.diag` no longer affect prefill.
+- **`wy_eps` defaults to 0** (was `1e-3`). Gradients are 6-100 times closer to float64 and stay finite in the stress tests (`docs/NUMERICS.md`). Set `wy_eps=1e-3` to continue an older run unchanged.
 - `atomic_gdn2` is now its own distribution, `atomic-gdn2-kernel` (import name `atomic_gdn2` unchanged). The first-generation `atomic_ops` port is not included and stays in the `atomic-ops` repository and on PyPI (`docs/LEGACY.md`).
 - Test modules have descriptive names (index in `tests/README.md`); recorded sessions are in `evidence/`.
 

@@ -5,7 +5,7 @@ session does not rerun the older ones. Revisions refer to the [`atomic-ops`](htt
 
 | Folder | What was measured |
 |---|---|
-| `v06-colab-sessions-202612` | December 2026, TPU v5e-1: presets (NB13), test suite on a TPU host (NB14, NB15), training steps of every preset (NB15, NB16), full step and MFU (NB17), recomputation cost and inference (NB18) |
+| `v06-colab-sessions-202612` | December 2026, TPU v5e-1: presets (NB13), test suite on a TPU host (NB14, NB15), training steps of every preset (NB15, NB16), full step and MFU (NB17), recomputation cost and inference (NB18), a published 1.45B checkpoint, numerical stress and a 20-minute serving loop (NB19) |
 | `v05-colab-ab-20261213` | Choice of backward and solve options |
 | `v04-shard-check-20261204` | Kernel split over 8 chips |
 | `v04-numerics-20261210`, `v04-decay-ab-20261201`, `v04-edge-check-20261202` | Precision modes, strong decay, decode on XLA against Pallas |

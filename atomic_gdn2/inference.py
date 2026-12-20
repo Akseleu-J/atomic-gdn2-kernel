@@ -338,9 +338,12 @@ def chunk_forward_inference(q=None, k=None, v=None, w=None, b=None, g=None,
     stability_tau: optional cap on the Frobenius norm of the returned state
     (inference-only; the training path is never capped).
 
-    jax.jit: supported. Boundary and g-domain validation need concrete values
-    and are skipped for traced inputs — validate on the host with
-    check_document_boundaries before dispatching a jitted prefill.
+    g: any value <= 0 (positive values are clamped to 0); cfg.g_max does not
+    apply here.
+
+    jax.jit: supported. Boundary validation needs concrete values and is skipped
+    for traced inputs — validate on the host with check_document_boundaries
+    before dispatching a jitted prefill.
     """
     if inputs is not None:
         q, k, v, w, b, g = inputs.as_tuple()
@@ -355,18 +358,12 @@ def chunk_forward_inference(q=None, k=None, v=None, w=None, b=None, g=None,
     n_full = L // cfg.bt
     r_tail = L - n_full * cfg.bt
     scale = float(scale)
-    # A6 fix (audit): prefill never validated the g domain — g=-8 (beyond
-    # g_max) gave 58% and g>0 gave 205% error silently. Clamp identically to
-    # the decode path (g <= 0) and raise loudly when outside the layer's
-    # documented domain [-g_max, 0].
+    # g is clamped to <= 0 like in decode and may be arbitrarily negative: the diagonal
+    # blocks use the pairwise form, whose exponents never become positive. The
+    # centred form of the training path (diag="btl") needs |g| <= g_max, and gates
+    # of trained models exceed it (down to -14 in a 1.45B checkpoint, NB19).
+    cfg = cfg.with_(diag="lean")
     g = jnp.minimum(jnp.asarray(g).astype(jnp.float32), 0.0)
-    g_max_abs = float(cfg.g_max)
-    g_np = _concrete(g)                          # concrete only; skipped under jit
-    if g_np is not None and bool((g_np < -g_max_abs - 1e-6).any()):
-        raise ValueError(
-            f"g outside the layer domain: min(g) < -g_max={g_max_abs} "
-            "(the layer constructs g = -min(softplus(...), g_max); clamp or "
-            "fix the projection before calling)")
     h = jnp.zeros((bsz, H, D, D), jnp.float32) if h0 is None else h0.astype(jnp.float32)
 
     n_full = L // cfg.bt
