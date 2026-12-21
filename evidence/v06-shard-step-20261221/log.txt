@@ -1,0 +1,20 @@
+WARNING: Logging before InitGoogle() is written to STDERR
+E0000 00:00:1797851796.289031      22 common_lib.cc:957] Could not set metric server port: INVALID_ARGUMENT: Could not find SliceBuilder port 8471 in any of the 0 ports provided in `tpu_process_addresses`="local"
+=== Source Location Trace: ===
+learning/45eac/tfrc/runtime/common_lib.cc:239
+['TPU_0(process=0,(0,0,0,0)) [0, 0, 0]', 'TPU_1(process=0,(1,0,0,0)) [1, 0, 0]', 'TPU_2(process=0,(0,1,0,0)) [0, 1, 0]', 'TPU_3(process=0,(1,1,0,0)) [1, 1, 0]', 'TPU_4(process=0,(0,2,0,0)) [0, 2, 0]', 'TPU_5(process=0,(1,2,0,0)) [1, 2, 0]', 'TPU_6(process=0,(0,3,0,0)) [0, 3, 0]', 'TPU_7(process=0,(1,3,0,0)) [1, 3, 0]']
+all_gather 64 {'ms': 1.471284499984904, 'gb_per_s_received': 39.910877876170446}
+reduce_scatter 64 {'ms': 2.08968000001164, 'gb_per_s_received': 28.100118678301417}
+all_gather 512 {'ms': 7.898308500017492, 'gb_per_s_received': 59.47628508040166}
+reduce_scatter 512 {'ms': 12.102412499984894, 'gb_per_s_received': 38.81557069721317}
+all_gather 2048 {'ms': 28.00043950000486, 'gb_per_s_received': 67.10781064703194}
+reduce_scatter 2048 {'ms': 43.853971999993746, 'gb_per_s_received': 42.84784493409782}
+8,1,2,layer,noffn_noweights,hybrid,18,0 {'compile_s': 132.623, 'total_gb': 14.45, 'median_ms': 518.249, 'tokens_per_s': 63228.257, 'mfu_6ND': 0.345, 'peak_gb': 2.73} [10.373725891113281, 10.138025283813477, 9.799914360046387, 10.436922073364258, 10.071595191955566, 9.962018966674805]
+8,1,12,layer,none,hybrid,18,0 {'compile_s': 56.17, 'total_gb': 13.523, 'median_ms': 2865.067, 'tokens_per_s': 68622.489, 'mfu_6ND': 0.374, 'peak_gb': 2.73} [10.373666763305664, 10.136796951293945, 9.67236328125, 10.230194091796875, 10.232062339782715, 10.150880813598633]
+8,1,4,layer,mix6,hybrid,18,0 {'compile_s': 88.463, 'total_gb': 15.137, 'median_ms': 971.347, 'tokens_per_s': 67469.223, 'mfu_6ND': 0.368, 'peak_gb': 2.73} [10.373651504516602, 10.142377853393555, 10.190755844116211, 10.223161697387695, 10.126546859741211, 10.019932746887207]
+8,1,8,layer,none,hybrid,18,1 {'compile_s': 21.146, 'total_gb': 12.456, 'median_ms': 1887.488, 'tokens_per_s': 69442.559, 'mfu_6ND': 0.379, 'peak_gb': 2.73} [10.373634338378906, 10.139583587646484, 9.881943702697754, 10.170085906982422, 10.250969886779785, 10.261937141418457]
+8,1,6,layer,mix3,hybrid,18,0 {'compile_s': 70.43, 'total_gb': 14.56, 'median_ms': 1442.025, 'tokens_per_s': 68170.818, 'mfu_6ND': 0.372, 'peak_gb': 2.73} [10.373682975769043, 10.141983032226562, 10.165000915527344, 10.325424194335938, 10.211063385009766, 10.124292373657227]
+4,2,8,layer,none,hybrid,18,0 {'compile_s': 57.181, 'total_gb': 10.984, 'median_ms': 1456.441, 'tokens_per_s': 44997.362, 'mfu_6ND': 0.245, 'peak_gb': 2.925} [10.373651504516602, 10.142377853393555, 10.190741539001465, 10.199467658996582, 10.137533187866211, 10.119636535644531]
+8,1,2,layer,noffn_noweights,fast,18,0 {'compile_s': 145.209, 'total_gb': 14.43, 'median_ms': 504.776, 'tokens_per_s': 64915.935, 'mfu_6ND': 0.354, 'peak_gb': 2.925} [10.373725891113281, 10.138023376464844, 9.80002498626709, 10.310457229614258, 10.113785743713379, 10.114412307739258]
+8,1,4,layer,mix6,fast,18,0 {'compile_s': 89.532, 'total_gb': 15.117, 'median_ms': 938.272, 'tokens_per_s': 69847.563, 'mfu_6ND': 0.381, 'peak_gb': 2.925} [10.373651504516602, 10.142377853393555, 10.190736770629883, 10.150331497192383, 10.146988868713379, 10.003522872924805]
+DONE run

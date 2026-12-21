@@ -40,6 +40,25 @@ in `docs/NUMERICS.md`; the contract per preset is tested by `tests/test_hybrid_c
 The default is `0` since 0.4.0. A positive value shrinks the triangular coupling and biases outputs and gradients by about that amount.
 Earlier versions used `1e-3`; set it explicitly to continue a run that was trained with it.
 
+## Training on several chips
+
+```python
+import jax, numpy as np
+from jax.sharding import Mesh, NamedSharding, PartitionSpec as P
+from atomic_gdn2 import make_cfg
+from atomic_gdn2.training.sharded import init_state, make_sharded_step
+
+mesh = Mesh(np.array(jax.devices()), ("data",))
+state = init_state(mesh, jax.random.PRNGKey(0), d_model=2304, n_heads=16, d_head=128, n_layers=18, vocab=32000)
+step = make_sharded_step(mesh, make_cfg(), n_heads=16, d_head=128, lr=3e-4)       # lr may be a function of the step index
+ids = jax.device_put(tokens, NamedSharding(mesh, P("data")))                       # int32 (8 * chips, 2048)
+state, loss, grad_norm = step(state, ids)                                          # the old state is consumed
+```
+
+`d_model` and `vocab` must be divisible by the number of chips. Communication per step does not depend on the batch, so use the largest batch
+per chip that fits: 8 sequences of 2048 tokens for this model on v5e. `state.params` holds stacked layers; `unstack_layers` converts them for
+`model_fwd`. The module is not part of the frozen API.
+
 ## Inference
 
 `chunk_forward_inference(...)` for prefill (optional `h0`, `segment_ids` or `cu_seqlens` for packed documents) and

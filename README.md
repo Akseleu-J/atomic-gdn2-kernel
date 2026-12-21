@@ -51,6 +51,9 @@ TPU v5e, one chip, JAX 0.11.2, head dimension 128. Sessions, raw numbers and lim
 **Full training step** at the width of a 1.3B model (d=2304, 16 heads, 4 layers, 4×2048 tokens, AdamW): 199 ms, 41,000
 tokens/s, MFU 0.47 (6ND over 197 TFLOP/s). The recurrence takes 17% of the step.
 
+**8 chips** (v5e-8, 1.5B parameters, 18 layers, 8 sequences of 2048 tokens per chip, layers recomputed): 1887 ms, 69,400 tokens/s, MFU 0.38.
+The scheme is available as [`atomic_gdn2.training.sharded`](docs/GUIDE.md#training-on-several-chips).
+
 **Inference** with real weights: a community-trained 1.45B GDN-2 checkpoint (18 layers, 16 heads; Apache-2.0):
 
 | Sessions | p50 per token | p99 | Recurrent state |
@@ -62,7 +65,7 @@ tokens/s, MFU 0.47 (6ND over 197 TFLOP/s). The recurrence takes 17% of the step.
 Prefill runs at 37,000 tokens/s. State size does not grow with context length. Against a float64 token-by-token reference the last hidden
 layer differs by 2e-5 and the loss by 2e-6 (4e-3 and 3e-4 with bfloat16 dense layers, the setting of the speed numbers); the loss on 16,384 tokens of English web text is 2.00 nats.
 
-What is not shown here: multi-chip training speed, other TPU generations, a comparison with the software that trained this checkpoint. See [known limitations](KNOWN_LIMITATIONS.md).
+What is not shown here: more than 8 chips, a long training run with this version, other TPU generations, a comparison with the software that trained this checkpoint. See [known limitations](KNOWN_LIMITATIONS.md).
 
 ## Layout
 

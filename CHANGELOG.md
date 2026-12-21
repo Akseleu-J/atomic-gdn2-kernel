@@ -4,6 +4,12 @@ Entries up to this point describe the `atomic-ops` distribution, where `atomic_g
 
 ## [Unreleased] (0.4.0)
 
+### Added — 2026-12-21
+
+- `atomic_gdn2.training.sharded`: a training step for several chips with weights and AdamW moments split over them. It matches a one-device
+  optax step on virtual devices (`tests/test_sharded_training.py`) and skips updates with non-finite gradients. The scheme was timed on v5e-8:
+  69,400 tokens/s for 1.5B parameters (`evidence/v06-shard-step-20261221`).
+
 ### Changed — 2026-12-20
 
 - **Prefill accepts any `g <= 0`.** It raised an error below `-g_max`, and under `jax.jit` returned wrong results without one (36% in a test with gates down to -43). It now uses the pairwise diagonal form; `cfg.g_max` and `cfg.diag` no longer affect prefill.
