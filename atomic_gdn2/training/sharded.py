@@ -26,6 +26,7 @@ class TrainState(NamedTuple):
     m: Any
     v: Any
     step: jax.Array
+    gnorm_ema: jax.Array    # running mean of accepted gradient norms; 0 before the first step
 
 
 def stack_layers(params):
@@ -49,7 +50,7 @@ def param_specs():
 
 def _state_specs():
     sp = param_specs()
-    return TrainState(sp, sp, sp, P())
+    return TrainState(sp, sp, sp, P(), P())
 
 
 def state_shardings(mesh):
@@ -64,7 +65,8 @@ def init_state(mesh, key, d_model, n_heads, d_head, n_layers, vocab, expansion=4
 
     def make(key):
         p = stack_layers(init_model(key, d_model, n_heads, d_head, n_layers, vocab=vocab, expansion=expansion, g_init=g_init))
-        return TrainState(p, jax.tree.map(jnp.zeros_like, p), jax.tree.map(jnp.zeros_like, p), jnp.zeros((), jnp.int32))
+        z = lambda: jax.tree.map(jnp.zeros_like, p)
+        return TrainState(p, z(), z(), jnp.zeros((), jnp.int32), jnp.zeros((), jnp.float32))
     return jax.jit(make, out_shardings=state_shardings(mesh))(key)
 
 
@@ -78,22 +80,8 @@ def _gather(x, dim, dtype):
     return f(x)
 
 
-def make_sharded_step(mesh, cfg, n_heads, d_head, lr, *, b1=0.9, b2=0.95, eps=1e-8, weight_decay=0.1, clip=1.0,
-                      weight_dtype=jnp.bfloat16):
-    """`step(state, ids) -> (state, loss, grad_norm)`, jitted; the input state is consumed.
-
-    ids: int32 (global batch, length), split over the `data` axis of `mesh` (a one-axis mesh).
-    lr: a number or a function of the step index, which starts at 0.
-    weight_dtype: type of the gathered weights. Dense products on TPU round their inputs to bf16 by default anyway.
-    A step with a non-finite loss or gradient norm leaves the state unchanged, the step index included.
-    AdamW as in optax; weight decay applies to matrices except the embedding.
-    """
-    if mesh.axis_names != (AXIS,):
-        raise ValueError(f"expected a mesh with the single axis {AXIS!r}, got {mesh.axis_names}")
-    n = mesh.shape[AXIS]
+def _make_loss(cfg, n_heads, d_head, weight_dtype):
     blr = make_blr_trainable(cfg, 1.0 / math.sqrt(d_head))
-    sp = param_specs()
-    is_spec = lambda s: isinstance(s, P)
 
     def layer(x, p):
         p = {k: {"w": _gather(d["w"], _split_dim(k), weight_dtype), "b": d["b"]} for k, d in p.items()}
@@ -109,9 +97,29 @@ def make_sharded_step(mesh, cfg, n_heads, d_head, lr, *, b1=0.9, b2=0.95, eps=1e
         x = _gather(p["embed"], 0, weight_dtype)[ids].astype(jnp.float32)
         x, _ = jax.lax.scan(lambda x, q: (layer(x, q), None), x, p["layers"])
         return tail(x, _gather(p["head"]["w"], 0, weight_dtype), p["head"]["b"], ids)
+    return loss_fn
+
+
+def make_sharded_step(mesh, cfg, n_heads, d_head, lr, *, b1=0.9, b2=0.95, eps=1e-8, weight_decay=0.1, clip=1.0,
+                      weight_dtype=jnp.bfloat16, spike_factor=5.0):
+    """`step(state, ids) -> (state, loss, grad_norm)`, jitted; the input state is consumed.
+
+    ids: int32 (global batch, length), split over the `data` axis of `mesh` (a one-axis mesh).
+    lr: a number or a function of the step index, which starts at 0.
+    weight_dtype: type of the gathered weights. Dense products on TPU round their inputs to bf16 by default anyway.
+    A step leaves the state unchanged, the step index included, when the loss or gradient norm is not finite, or when the gradient norm
+    exceeds `spike_factor` times the running mean of accepted norms (`None` turns that check off).
+    AdamW as in optax; weight decay applies to matrices except the embedding.
+    """
+    if mesh.axis_names != (AXIS,):
+        raise ValueError(f"expected a mesh with the single axis {AXIS!r}, got {mesh.axis_names}")
+    n = mesh.shape[AXIS]
+    sp = param_specs()
+    is_spec = lambda s: isinstance(s, P)
+    loss_fn = _make_loss(cfg, n_heads, d_head, weight_dtype)
 
     def step(state, ids):
-        p, m, v, t = state
+        p, m, v, t, ema = state
         loss, g = jax.value_and_grad(loss_fn)(p, ids)
         loss = jax.lax.pmean(loss, AXIS)
         # split leaves were summed by the reduce-scatter, replicated ones are summed here
@@ -119,6 +127,8 @@ def make_sharded_step(mesh, cfg, n_heads, d_head, lr, *, b1=0.9, b2=0.95, eps=1e
         sq = jax.tree.map(lambda s, x: jax.lax.psum(jnp.sum(x * x), AXIS) if AXIS in s else jnp.sum(x * x), sp, g, is_leaf=is_spec)
         gnorm = jnp.sqrt(sum(jax.tree.leaves(sq)))
         ok = jnp.isfinite(loss) & jnp.isfinite(gnorm)
+        if spike_factor:
+            ok &= (ema <= 0) | (gnorm < spike_factor * ema)
         sc = jnp.minimum(1.0, clip / (gnorm + 1e-12))
         rate = lr(t) if callable(lr) else lr
         c1, c2 = 1 - b1 ** (t + 1), 1 - b2 ** (t + 1)
@@ -129,8 +139,17 @@ def make_sharded_step(mesh, cfg, n_heads, d_head, lr, *, b1=0.9, b2=0.95, eps=1e
             decay = weight_decay * x if path[-1].key == "w" else 0.0
             return x - rate * ((a / c1) / (jnp.sqrt(b / c2) + eps) + decay)
         p1 = jax.tree_util.tree_map_with_path(update, p, m1, v1)
-        new = jax.tree.map(lambda a, b: jnp.where(ok, a, b), TrainState(p1, m1, v1, t + 1), state)
+        ema1 = jnp.where(ema > 0, 0.98 * ema + 0.02 * gnorm, gnorm)
+        new = jax.tree.map(lambda a, b: jnp.where(ok, a, b), TrainState(p1, m1, v1, t + 1, ema1), state)
         return new, loss, gnorm
 
     st = _state_specs()
     return jax.jit(jax.shard_map(step, mesh=mesh, in_specs=(st, P(AXIS)), out_specs=(st, P(), P()), check_vma=False), donate_argnums=0)
+
+
+def make_sharded_eval(mesh, cfg, n_heads, d_head, *, weight_dtype=jnp.bfloat16):
+    """`loss(params, ids)`, jitted: mean next-token loss over a batch split like the training batch, without an update."""
+    loss_fn = _make_loss(cfg, n_heads, d_head, weight_dtype)
+    f = jax.shard_map(lambda p, ids: jax.lax.pmean(loss_fn(p, ids), AXIS), mesh=mesh, in_specs=(param_specs(), P(AXIS)), out_specs=P(),
+                      check_vma=False)
+    return jax.jit(f)

@@ -67,8 +67,12 @@ from atomic_gdn2.training.tokens import TokenStream
 
 stream = TokenStream(["tokens_000.npy", "tokens_001.npy"], length=2048, batch=8 * len(jax.devices()), seed=0)
 fit(mesh, make_cfg(), stream, d_model=2304, n_heads=16, d_head=128, n_layers=18, vocab=32000, steps=20_000,
-    lr=warmup_cosine(3e-4, warmup=2000, total=20_000), ckpt_dir="ckpt", ckpt_every=500)
+    lr=warmup_cosine(3e-4, warmup=2000, total=20_000), ckpt_dir="ckpt", ckpt_every=500,
+    val_stream=TokenStream(["tokens_val.npy"], length=2048, batch=8 * len(jax.devices())), val_every=500)
 ```
+
+A step is skipped, and logged, when its loss or gradient norm is not finite or the gradient norm is more than `spike_factor=5` times the
+running mean of accepted norms.
 
 Started again with the same arguments, it continues from the newest complete checkpoint in `ckpt_dir`, with the same batches as an
 uninterrupted run. Token files are 1-D `.npy` arrays of token ids. Checkpoints work on one host only (a v5e-8 slice is one host).

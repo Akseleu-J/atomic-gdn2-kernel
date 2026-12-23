@@ -29,16 +29,18 @@ SCRIPT = textwrap.dedent('''
     kw = dict(d_model=32, n_heads=2, d_head=16, n_layers=2, vocab=32, steps=4, lr=warmup_cosine(3e-3, 2, 4), ckpt_every=2, keep=0,
               log=lambda m: None)
     cfg = make_cfg(bt=16, bc=8, mb=8, score_bs=16, bs2=8, interpret=True)
-    a = fit(mesh, cfg, TokenStream(files, 32, 4), ckpt_dir=tmp / "a", **kw)
-    assert [h[0] for h in a] == [1, 2, 3, 4] and len(list((tmp / "a").glob("step_*"))) == 2, a
+    val = lambda: TokenStream([files[1]], 32, 4, seed=7)
+    a = fit(mesh, cfg, TokenStream(files, 32, 4), ckpt_dir=tmp / "a", val_stream=val(), val_every=2, val_batches=2, **kw)
+    assert [v[0] for v in a["val"]] == [2, 4] and all(np.isfinite(v[1]) for v in a["val"]), a["val"]
+    assert [h[0] for h in a["train"]] == [1, 2, 3, 4] and len(list((tmp / "a").glob("step_*"))) == 2, a
 
     # stop after step 2: copy that checkpoint alone, leave a half-written one beside it, resume
     import shutil
     shutil.copytree(tmp / "a" / "step_0000000002", tmp / "b" / "step_0000000002")
     (tmp / "b" / ".tmp_step_0000000004_x").mkdir(); (tmp / "b" / ".tmp_step_0000000004_x" / "0.npy").write_bytes(b"partial")
     assert checkpoint.latest(tmp / "b").name == "step_0000000002"
-    b = fit(mesh, cfg, TokenStream(files, 32, 4), ckpt_dir=tmp / "b", **kw)
-    assert b == a[2:], (a, b)
+    b = fit(mesh, cfg, TokenStream(files, 32, 4), ckpt_dir=tmp / "b", val_stream=val(), val_every=2, val_batches=2, **kw)
+    assert b["train"] == a["train"][2:] and b["val"] == a["val"][1:], (a, b)
     last = [sorted((tmp / r / "step_0000000004").glob("*.npy")) for r in "ab"]
     for x, y in zip(*last, strict=True):
         np.testing.assert_array_equal(np.load(x), np.load(y))

@@ -50,8 +50,22 @@ SCRIPT = textwrap.dedent('''
     assert float(g0) > 0.05 and err < 1e-3, (float(g0), err)
     assert int(state.step) == 3
 
+    # a gradient norm far above the running mean is skipped as a spike
+    spiked = state._replace(gnorm_ema=jnp.float32(1e-6))
+    before = jax.device_get(spiked)
+    good, loss, gn = step(spiked, put(ids[0]))
+    assert np.isfinite(float(loss)) and float(gn) > 5e-6
+    jax.tree.map(np.testing.assert_array_equal, before, jax.device_get(good))
+
+    # evaluation without an update matches the one-device model
+    from atomic_gdn2.training.sharded import make_sharded_eval
+    ev = make_sharded_eval(mesh, cfg, H, D, weight_dtype=jnp.float32)(good.params, put(ids[0]))
+    logits = model_fwd(unstack_layers(jax.device_get(good.params)), ids[0], cfg, H, D)[:, :-1]
+    ref_loss = optax.softmax_cross_entropy_with_integer_labels(logits, ids[0][:, 1:]).mean()
+    assert abs(float(ev) / float(ref_loss) - 1) < 1e-5, (ev, ref_loss)
+
     # a non-finite gradient must not touch the state
-    bad = state._replace(params={**state.params, "head": {**state.params["head"], "b": state.params["head"]["b"].at[0].set(jnp.nan)}})
+    bad = good._replace(params={**good.params, "head": {**good.params["head"], "b": good.params["head"]["b"].at[0].set(jnp.nan)}})
     before = jax.device_get(bad)
     after, loss, _ = step(bad, put(ids[0]))
     assert not np.isfinite(float(loss))

@@ -12,6 +12,9 @@ Entries up to this point describe the `atomic-ops` distribution, where `atomic_g
 - `training.checkpoint` (atomic save, `latest`, restore onto the chips), `training.tokens.TokenStream` (deterministic batches from token
   files, with a saved position) and `training.run.fit` (warmup and cosine schedule, periodic checkpoints, resumption). A run stopped and
   resumed from a checkpoint gives bit-identical losses and weights on virtual devices (`tests/test_training_resume.py`).
+- The multi-chip step also skips a step whose gradient norm exceeds `spike_factor` (5 by default) times the running mean of accepted
+  norms; the running mean is part of `TrainState`. `make_sharded_eval` gives the held-out loss without an update, and `fit` reports it
+  every `val_every` steps.
 
 ### Changed — 2026-12-20
 
