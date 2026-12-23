@@ -25,5 +25,6 @@ All run on CPU with the Pallas interpreter: `pytest -m "not slow"`. Documents re
 | T21 | `test_public_api.py` |
 | T22 | `test_global_precision.py` |
 | T23 | `test_sharded_training.py` |
+| T24 | `test_training_resume.py` |
 
 Compiled kernels are checked on a TPU against a float64 reference in separate sessions; results are in `evidence/`.

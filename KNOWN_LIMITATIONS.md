@@ -6,7 +6,7 @@
   measured. CPU runs use the Pallas interpreter and say nothing about speed.
 - Multi-chip: splitting batch and heads over 8 chips gives bit-identical results for the kernel alone. The full step
   was timed on 8 chips in one session of 26 steps per variant; nothing larger than 8 chips has been run. `training/sharded.py` is a rewrite
-  of the timed code, checked on virtual CPU devices only. It has no checkpointing or data loader yet.
+  of the timed code, checked on virtual CPU devices only. Checkpoints (`training/checkpoint.py`) are single-host only and store full arrays (about 18 GB with AdamW for 1.5B parameters); the token stream does not mask document boundaries.
 - Full-step numbers use synthetic tokens. One checkpoint trained by others has been compared (evidence, NB19), against our own float64
   recurrence, not against the software it was trained with. Results of models trained with an earlier revision are in [Atomic-GDN2](https://github.com/Akseleu-J/atomic-gdn2).
 - A timing session runs on one machine. Differences below about 1% are not resolved.

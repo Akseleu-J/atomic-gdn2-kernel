@@ -9,6 +9,9 @@ Entries up to this point describe the `atomic-ops` distribution, where `atomic_g
 - `atomic_gdn2.training.sharded`: a training step for several chips with weights and AdamW moments split over them. It matches a one-device
   optax step on virtual devices (`tests/test_sharded_training.py`) and skips updates with non-finite gradients. The scheme was timed on v5e-8:
   69,400 tokens/s for 1.5B parameters (`evidence/v06-shard-step-20261221`).
+- `training.checkpoint` (atomic save, `latest`, restore onto the chips), `training.tokens.TokenStream` (deterministic batches from token
+  files, with a saved position) and `training.run.fit` (warmup and cosine schedule, periodic checkpoints, resumption). A run stopped and
+  resumed from a checkpoint gives bit-identical losses and weights on virtual devices (`tests/test_training_resume.py`).
 
 ### Changed — 2026-12-20
 

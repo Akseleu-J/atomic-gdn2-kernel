@@ -59,6 +59,20 @@ state, loss, grad_norm = step(state, ids)                                       
 per chip that fits: 8 sequences of 2048 tokens for this model on v5e. `state.params` holds stacked layers; `unstack_layers` converts them for
 `model_fwd`. The module is not part of the frozen API.
 
+For a whole run, `training.run.fit` adds a learning-rate schedule, checkpoints and resumption:
+
+```python
+from atomic_gdn2.training.run import fit, warmup_cosine
+from atomic_gdn2.training.tokens import TokenStream
+
+stream = TokenStream(["tokens_000.npy", "tokens_001.npy"], length=2048, batch=8 * len(jax.devices()), seed=0)
+fit(mesh, make_cfg(), stream, d_model=2304, n_heads=16, d_head=128, n_layers=18, vocab=32000, steps=20_000,
+    lr=warmup_cosine(3e-4, warmup=2000, total=20_000), ckpt_dir="ckpt", ckpt_every=500)
+```
+
+Started again with the same arguments, it continues from the newest complete checkpoint in `ckpt_dir`, with the same batches as an
+uninterrupted run. Token files are 1-D `.npy` arrays of token ids. Checkpoints work on one host only (a v5e-8 slice is one host).
+
 ## Inference
 
 `chunk_forward_inference(...)` for prefill (optional `h0`, `segment_ids` or `cu_seqlens` for packed documents) and
