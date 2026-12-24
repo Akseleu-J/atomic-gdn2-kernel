@@ -77,6 +77,14 @@ running mean of accepted norms.
 Started again with the same arguments, it continues from the newest complete checkpoint in `ckpt_dir`, with the same batches as an
 uninterrupted run. Token files are 1-D `.npy` arrays of token ids. Checkpoints work on one host only (a v5e-8 slice is one host).
 
+## Serving a ragged batch
+
+`atomic_gdn2.serving.ragged_step` runs one step for all scheduled requests at once: their tokens are concatenated in `(T, H, D)` arrays,
+`query_start_loc` marks where each request starts, and each request reads its initial state from one slot of a `(num_slots, H, D, D)`
+cache and writes its final state to another (prefix caching may use different slots). Decode requests are requests of length 1. `max_len`
+is a static bound on a request's length; each request runs in its own row of that length, so choose it per bucket of lengths.
+`ragged_step_jit` is the jitted version. The module is not part of the frozen API.
+
 ## Inference
 
 `chunk_forward_inference(...)` for prefill (optional `h0`, `segment_ids` or `cu_seqlens` for packed documents) and

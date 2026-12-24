@@ -2,6 +2,14 @@
 
 Entries up to this point describe the `atomic-ops` distribution, where `atomic_gdn2` was developed; file paths in them refer to that repository.
 
+## [Unreleased]
+
+### Added
+
+- `atomic_gdn2.serving.ragged_step`: one serving step over a ragged batch of requests (prefill and decode mixed), with recurrent states
+  read from and written to cache slots, as serving engines such as vLLM schedule linear-attention layers. Checked against a float64
+  recurrence on mixed batches, empty requests, separate read and write slots and decay down to -5 (`tests/test_serving.py`).
+
 ## [0.4.0] - 2026-12-24
 
 First release of `atomic-gdn2-kernel` on PyPI.
