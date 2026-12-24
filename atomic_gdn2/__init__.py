@@ -9,7 +9,7 @@ from .pipeline import make_blr_trainable
 try:
     __version__ = _version("atomic-gdn2-kernel")
 except _PkgNotFound:
-    __version__ = "0.4.0.dev0"
+    __version__ = "0.4.0"
 
 __all__ = [
     "BLRConfig", "make_cfg", "PROD", "PRESETS", "make_blr_trainable",

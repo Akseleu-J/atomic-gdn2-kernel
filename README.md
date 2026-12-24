@@ -3,12 +3,13 @@
 Gated DeltaNet-2 (GDN-2) for TPU in JAX/Pallas: differentiable training kernels, prefill and single-token decode with one
 numerical contract, measured on TPU v5e.
 
-> **Preview of 0.4.0.** Not on PyPI yet; interfaces may still change before 1.0.0.
+> **0.4.0, beta.** Interfaces may still change before 1.0.0.
 
 ## Install
 
 ```bash
-pip install "git+https://github.com/Akseleu-J/atomic-gdn2-kernel"
+pip install atomic-gdn2-kernel
+pip install "atomic-gdn2-kernel[training]"                     # adds optax for training/train.py
 pip install -e ".[dev]"                                          # from a checkout
 ```
 
@@ -29,11 +30,11 @@ g = -0.05 * jnp.ones(shape)                  # log-decay per token, in [-5, 0]
 o, state = fn(q, k, v, w, b, g)              # differentiable in every input
 ```
 
-Prefill and decode: `chunk_forward_inference` and `decode_step`. See the [guide](docs/GUIDE.md) and [API](docs/API.md).
+Prefill and decode: `chunk_forward_inference` and `decode_step`. See the [guide](https://github.com/Akseleu-J/atomic-gdn2-kernel/blob/v0.4.0/docs/GUIDE.md) and [API](https://github.com/Akseleu-J/atomic-gdn2-kernel/blob/v0.4.0/docs/API.md).
 
 ## Results
 
-TPU v5e, one chip, JAX 0.11.2, head dimension 128. Sessions, raw numbers and limits: [evidence](evidence/README.md).
+TPU v5e, one chip, JAX 0.11.2, head dimension 128. Sessions, raw numbers and limits: [evidence](https://github.com/Akseleu-J/atomic-gdn2-kernel/blob/v0.4.0/evidence/README.md).
 
 **Training kernel**, forward + backward, median ms:
 
@@ -52,7 +53,7 @@ TPU v5e, one chip, JAX 0.11.2, head dimension 128. Sessions, raw numbers and lim
 tokens/s, MFU 0.47 (6ND over 197 TFLOP/s). The recurrence takes 17% of the step.
 
 **8 chips** (v5e-8, 1.5B parameters, 18 layers, 8 sequences of 2048 tokens per chip, layers recomputed): 1887 ms, 69,400 tokens/s, MFU 0.38.
-The scheme is available as [`atomic_gdn2.training.sharded`](docs/GUIDE.md#training-on-several-chips).
+The scheme is available as [`atomic_gdn2.training.sharded`](https://github.com/Akseleu-J/atomic-gdn2-kernel/blob/v0.4.0/docs/GUIDE.md#training-on-several-chips).
 
 **Inference** with real weights: a community-trained 1.45B GDN-2 checkpoint (18 layers, 16 heads; Apache-2.0):
 
@@ -65,7 +66,7 @@ The scheme is available as [`atomic_gdn2.training.sharded`](docs/GUIDE.md#traini
 Prefill runs at 37,000 tokens/s. State size does not grow with context length. Against a float64 token-by-token reference the last hidden
 layer differs by 2e-5 and the loss by 2e-6 (4e-3 and 3e-4 with bfloat16 dense layers, the setting of the speed numbers); the loss on 16,384 tokens of English web text is 2.00 nats.
 
-What is not shown here: more than 8 chips, a long training run with this version, other TPU generations, a comparison with the software that trained this checkpoint. See [known limitations](KNOWN_LIMITATIONS.md).
+What is not shown here: more than 8 chips, a long training run with this version, other TPU generations, a comparison with the software that trained this checkpoint. See [known limitations](https://github.com/Akseleu-J/atomic-gdn2-kernel/blob/v0.4.0/KNOWN_LIMITATIONS.md).
 
 ## Layout
 
@@ -89,8 +90,8 @@ tools/           secret scan, SBOM
 ## Coming from `atomic-ops`
 
 This package continues `atomic_gdn2` from the [`atomic-ops`](https://github.com/Akseleu-J/atomic-ops) repository. The first-generation `atomic_ops` port is not
-included; it stays available there and on PyPI. See [docs/LEGACY.md](docs/LEGACY.md).
+included; it stays available there and on PyPI. See [docs/LEGACY.md](https://github.com/Akseleu-J/atomic-gdn2-kernel/blob/v0.4.0/docs/LEGACY.md).
 
 ## License and citation
 
-MIT, see [LICENSE](LICENSE) and [NOTICE](NOTICE). To cite, use [CITATION.cff](CITATION.cff).
+MIT, see [LICENSE](https://github.com/Akseleu-J/atomic-gdn2-kernel/blob/v0.4.0/LICENSE) and [NOTICE](https://github.com/Akseleu-J/atomic-gdn2-kernel/blob/v0.4.0/NOTICE). To cite, use [CITATION.cff](https://github.com/Akseleu-J/atomic-gdn2-kernel/blob/v0.4.0/CITATION.cff).

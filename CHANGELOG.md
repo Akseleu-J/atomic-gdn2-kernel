@@ -2,7 +2,9 @@
 
 Entries up to this point describe the `atomic-ops` distribution, where `atomic_gdn2` was developed; file paths in them refer to that repository.
 
-## [Unreleased] (0.4.0)
+## [0.4.0] - 2026-12-24
+
+First release of `atomic-gdn2-kernel` on PyPI.
 
 ### Added — 2026-12-21
 
