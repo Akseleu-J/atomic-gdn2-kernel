@@ -81,9 +81,10 @@ uninterrupted run. Token files are 1-D `.npy` arrays of token ids. Checkpoints w
 
 `atomic_gdn2.serving.ragged_step` runs one step for all scheduled requests at once: their tokens are concatenated in `(T, H, D)` arrays,
 `query_start_loc` marks where each request starts, and each request reads its initial state from one slot of a `(num_slots, H, D, D)`
-cache and writes its final state to another (prefix caching may use different slots). Decode requests are requests of length 1. `max_len`
-is a static bound on a request's length; each request runs in its own row of that length, so choose it per bucket of lengths.
-`ragged_step_jit` is the jitted version. The module is not part of the frozen API.
+cache and writes its final state to another (prefix caching may use different slots). Requests of length 1 (decode) advance together by
+one recurrence step; each longer request runs through the chunked prefill kernel on a window of `max_len` tokens, so a step costs about
+one window per prefill request. `max_len` is static; the padded token count `T` is always a safe choice. `ragged_step_jit` is the jitted
+version. The module is not part of the frozen API.
 
 ## Inference
 

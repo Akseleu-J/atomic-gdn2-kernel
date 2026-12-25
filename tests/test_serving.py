@@ -30,18 +30,19 @@ def batch(lens, seed, g_low):
 
 @pytest.mark.parametrize("g_low", [-0.5, -5.0])
 @pytest.mark.parametrize("jit", [False, True])
-def test_ragged_step_matches_reference(g_low, jit):
+@pytest.mark.parametrize("bound", ["request", "tokens"])
+def test_ragged_step_matches_reference(g_low, jit, bound):
     # decode with a state, decode without, empty request, long prefill with a state (2 full chunks + tail), short prefill without
-    lens = [1, 1, 0, 37, 5]
-    has_init = np.array([True, False, False, True, False])
-    read = np.array([3, 0, 0, 1, 0]); write = np.array([3, 5, 6, 2, 4])            # request 3 reads slot 1 and writes slot 2
+    lens = [1, 1, 0, 37, 5, 1]
+    has_init = np.array([True, False, False, True, False, True])
+    read = np.array([3, 0, 0, 1, 0, 7]); write = np.array([3, 5, 6, 2, 4, 1])  # 3: slot 1 -> 2, 5: slot 7 -> 1
     x = batch(lens, 0, g_low)
     rng = np.random.default_rng(1)
     cache = (0.1 * rng.standard_normal((8, H, D, D))).astype(np.float32)
     qsl = np.concatenate([[0], np.cumsum(lens)]).astype(np.int32)
     scale = D ** -0.5
     fn = ragged_step_jit if jit else ragged_step
-    out, new = fn(*x, cache, qsl, read, write, has_init, max_len=40, scale=scale, cfg=CFG)
+    out, new = fn(*x, cache, qsl, read, write, has_init, max_len=40 if bound == "request" else x[0].shape[0], scale=scale, cfg=CFG)
     out, new = np.asarray(out, np.float64), np.asarray(new, np.float64)
 
     expect = cache.astype(np.float64).copy()
@@ -55,7 +56,7 @@ def test_ragged_step_matches_reference(g_low, jit):
     np.testing.assert_array_equal(out[qsl[-1]:], 0.0)
     np.testing.assert_allclose(new, expect, rtol=0, atol=2e-5 * np.abs(expect).max())
     np.testing.assert_array_equal(new[6], cache[6])                                     # the empty request wrote nothing
-    np.testing.assert_array_equal(new[[0, 7]], cache[[0, 7]])                           # untouched slots
+    np.testing.assert_array_equal(new[[0, 7]], cache[[0, 7]])                           # slots nobody writes
 
 
 def test_ragged_step_rejects_long_request():

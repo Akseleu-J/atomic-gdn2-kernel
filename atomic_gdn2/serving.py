@@ -8,7 +8,7 @@ import jax
 import jax.numpy as jnp
 
 from .config import BLRConfig, make_cfg
-from .inference import _concrete, chunk_forward_inference
+from .inference import _concrete, _decode_math, chunk_forward_inference
 
 
 def ragged_step(q, k, v, w, b, g, state_cache, query_start_loc, read_slots, write_slots, has_initial_state, *, max_len: int,
@@ -20,10 +20,13 @@ def ragged_step(q, k, v, w, b, g, state_cache, query_start_loc, read_slots, writ
     state_cache: (num_slots, H, D, D) recurrent states.
     query_start_loc: (R + 1,) int, non-decreasing; request r owns tokens [query_start_loc[r], query_start_loc[r + 1]). A request of length
         0 is padding: it reads and writes nothing.
-    read_slots, write_slots: (R,) int slot indices. A request may read one slot and write another (prefix caching).
+    read_slots, write_slots: (R,) int slot indices. A request may read one slot and write another (prefix caching). All reads see the
+        cache as it was passed in.
     has_initial_state: (R,) bool; False starts the request from a zero state.
-    max_len: static upper bound on a request's length, so the step compiles once per bucket. Every request is laid out in its own row of
-        length `max_len`; the padding tokens have k = 0 and g = 0 and leave the state unchanged.
+    max_len: static upper bound on the length of the requests longer than one token; `T` is always safe.
+
+    Requests of length 1 advance together by one recurrence step. Each longer request runs through the chunked prefill kernel on a
+    window of `max_len` tokens, one after another, so the cost grows with the number of such requests, not with R.
 
     Returns (o (T, H, D) float32, new state_cache). Outputs of padding tokens are zero.
     """
@@ -31,28 +34,43 @@ def ragged_step(q, k, v, w, b, g, state_cache, query_start_loc, read_slots, writ
     T, H, D = q.shape
     state_cache = jnp.asarray(state_cache)
     read_slots = jnp.asarray(read_slots, jnp.int32)
+    write_slots = jnp.asarray(write_slots, jnp.int32)
     qsl = jnp.asarray(query_start_loc, jnp.int32)
+    R = qsl.shape[0] - 1
     lens = qsl[1:] - qsl[:-1]
     concrete = _concrete(lens)
-    if concrete is not None and (concrete.max(initial=0) > max_len or concrete.min(initial=0) < 0):
+    if concrete is not None and (concrete.min(initial=0) < 0 or concrete.max(initial=0) > max(max_len, 1)):
         raise ValueError(f"request lengths {concrete.tolist()} must lie in [0, max_len={max_len}]")
-    pos = qsl[:-1, None] + jnp.arange(max_len, dtype=jnp.int32)[None, :]             # (R, max_len)
-    valid = jnp.arange(max_len)[None, :] < lens[:, None]
-    gather = jnp.where(valid, pos, 0)
-
-    def rows(x):                                                                       # (T, H, D) -> (R, H, max_len, D), padding zeroed
-        x = jnp.where(valid[:, :, None, None], jnp.asarray(x, jnp.float32)[gather], 0.0)
-        return x.transpose(0, 2, 1, 3)
-
-    h0 = jnp.where(jnp.asarray(has_initial_state)[:, None, None, None], state_cache[read_slots].astype(jnp.float32), 0.0)
-    o, h_final = chunk_forward_inference(*(rows(x) for x in (q, k, v, w, b, g)), scale=scale, cfg=cfg, h0=h0)
-
-    scatter = jnp.where(valid, pos, T).reshape(-1)                                     # index T is out of range: dropped
-    out = jnp.zeros((T, H, D), jnp.float32).at[scatter].set(o.transpose(0, 2, 1, 3).reshape(-1, H, D), mode="drop")
+    x = [jnp.asarray(t, jnp.float32) for t in (q, k, v, w, b, g)]
     n_slots = state_cache.shape[0]
-    target = jnp.where(lens > 0, jnp.asarray(write_slots, jnp.int32), n_slots)
-    new_cache = state_cache.at[target].set(h_final.astype(state_cache.dtype), mode="drop")
-    return out, new_cache
+    h0 = jnp.where(jnp.asarray(has_initial_state)[:, None, None, None], state_cache[read_slots].astype(jnp.float32), 0.0)
+
+    # requests of length 1: one recurrence step for all of them
+    first = jnp.minimum(qsl[:-1], T - 1)
+    single = lens == 1
+    o1, h1 = _decode_math(h0, *(t[first] for t in x), None, None, scale=float(scale), stability_tau=None, fuse_prologue=False)
+    out = jnp.zeros((T + max_len, H, D), jnp.float32).at[jnp.where(single, first, T + max_len)].set(o1, mode="drop")
+    cache = state_cache.at[jnp.where(single, write_slots, n_slots)].set(h1.astype(state_cache.dtype), mode="drop")
+
+    # longer requests: the chunked kernel on a window of max_len tokens each
+    longer = lens > 1
+    ids = jnp.nonzero(longer, size=R, fill_value=0)[0]
+    padded = [jnp.pad(t, ((0, max_len), (0, 0), (0, 0))) for t in x]
+    valid_pos = jnp.arange(max_len)
+
+    def prefill(i, carry):
+        out, cache = carry
+        r = ids[i]
+        start = qsl[r]
+        valid = (valid_pos < lens[r])[:, None, None]
+        rows = [jnp.where(valid, jax.lax.dynamic_slice_in_dim(t, start, max_len), 0.0).transpose(1, 0, 2)[None] for t in padded]
+        o, h = chunk_forward_inference(*rows, scale=scale, cfg=cfg, h0=h0[r][None])
+        o = jnp.where(valid, o[0].transpose(1, 0, 2), jax.lax.dynamic_slice_in_dim(out, start, max_len))
+        return jax.lax.dynamic_update_slice_in_dim(out, o, start, 0), cache.at[write_slots[r]].set(h[0].astype(cache.dtype))
+
+    if max_len > 1:
+        out, cache = jax.lax.fori_loop(0, jnp.sum(longer), prefill, (out, cache))
+    return out[:T], cache
 
 
 ragged_step_jit = jax.jit(ragged_step, static_argnames=("max_len", "scale", "cfg"))
